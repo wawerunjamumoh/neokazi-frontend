@@ -1,0 +1,49 @@
+import { HttpInterceptorFn, HttpErrorResponse } from '@angular/common/http';
+import { inject } from '@angular/core';
+import { catchError, switchMap, throwError } from 'rxjs';
+import { AuthService } from './auth.service';
+import { environment } from '../../../environments/environment.development';
+
+export const authInterceptor: HttpInterceptorFn = (req, next) => {
+    const authService = inject(AuthService);
+    const token = authService.getToken();
+
+    // Only attach token to requests going to OUR backend API
+    // (Crucial later so we don't send our JWT to AWS S3 / Cloudflare presigned URLs!)
+    const isApiRequest = req.url.startsWith(environment.apiUrl);
+
+    // attach bearer token
+    let authReq = req;
+    if (token && isApiRequest) {
+        authReq = req.clone({
+            setHeaders: { Authorization: `Bearer ${token}` }
+        });
+    }
+
+    // if token is expired(401),refresh silently and retry
+    return next(authReq).pipe(
+        catchError((error: HttpErrorResponse) => {
+            // If we get a 401 and it wasn't already a login or refresh attempt
+            const isAuthEndpoint = req.url.includes('/auth/login') || req.url.includes('/auth/refresh');
+
+            if (error.status === 401 && isApiRequest && !isAuthEndpoint) {
+                return authService.refreshToken().pipe(
+                    switchMap((res) => {
+                        // Retry the original failed request with the brand-new accessToken
+                        const retryReq = req.clone({
+                            setHeaders: { Authorization: `Bearer ${res.accessToken}` }
+                        });
+                        return next(retryReq);
+                    }),
+                    catchError((refreshErr) => {
+                        // Refresh token also expired -> force logout
+                        authService.clearSession();
+                        return throwError(() => refreshErr);
+                    })
+                );
+            }
+
+            return throwError(() => error);
+        })
+    );
+};
