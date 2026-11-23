@@ -35,7 +35,22 @@ export const routes: Routes = [
         path: 'admin',
         canMatch: [roleGuard],
         data: { roles: ['ADMIN'] },
-        loadComponent: () => Promise.resolve(LoginComponent)
+        loadComponent: () => import('./features/admin-console/pages/admin-shell/admin-shell').then(m => m.AdminShell),
+        children: [
+            { path: '', redirectTo: 'overview', pathMatch: 'full' },
+            {
+                path: 'overview',
+                loadComponent: () => import('./features/admin-console/pages/overview/overview').then(m => m.Overview)
+            },
+            {
+                path: 'users',
+                loadComponent: () => import('./features/admin-console/pages/users-manage/users-manage').then(m => m.UsersManage)
+            },
+            {
+                path: 'logs',
+                loadComponent: () => import('./features/admin-console/pages/audit-logs/audit-logs').then(m => m.AuditLogs)
+            }
+        ]
     },
     { path: '', redirectTo: 'properties', pathMatch: 'full' }
 ];
