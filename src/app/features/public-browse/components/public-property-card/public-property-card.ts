@@ -1,4 +1,4 @@
-import { Component, input } from '@angular/core';
+import { Component, input, signal } from '@angular/core';
 import { CurrencyPipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { PublicProperty } from '../../../../core/models/property.model';
@@ -11,4 +11,16 @@ import { PublicProperty } from '../../../../core/models/property.model';
 })
 export class PublicPropertyCard {
   property = input.required<PublicProperty>();
+  readonly imageLoadFailed = signal(false);
+
+  coverImage() {
+    const images = (this.property().images ?? [])
+      .filter((image) => typeof image.image_url === 'string' && image.image_url.trim());
+    return images.find((image) => image.is_cover)
+      ?? [...images].sort((a, b) => a.display_order - b.display_order)[0];
+  }
+
+  onImageError(): void {
+    this.imageLoadFailed.set(true);
+  }
 }

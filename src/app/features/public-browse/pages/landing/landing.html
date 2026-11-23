@@ -1,0 +1,156 @@
+<!-- BAND 1: Hero + Floating Search Capsule -->
+<section class="hero">
+    <div class="hero-overlay">
+        <div class="hero-content">
+            <span class="eyebrow">Verified Real Estate Marketplace</span>
+            <h1>Find Your Next Home or Commercial Space</h1>
+            <p>Browse verified listings from trusted local agents across prime
+                neighborhoods.</p>
+        </div>
+
+        <form class="search-capsule" (submit)="onHeroSearch($event)">
+            <div class="field">
+                <label for="hero-loc">Location</label>
+                <select
+                    id="hero-loc"
+                    [value]="heroLocation()"
+                    (change)="heroLocation.set($any($event.target).value)">
+                    <option value>All Neighborhoods</option>
+                    @for (loc of discovery.locations(); track loc) {
+                    <option [value]="loc">{{ loc }}</option>
+                    }
+                </select>
+            </div>
+
+            <div class="field">
+                <label for="hero-type">Property Type</label>
+                <select
+                    id="hero-type"
+                    [value]="heroTypeId()"
+                    (change)="heroTypeId.set($any($event.target).value)">
+                    <option value>All Categories</option>
+                    @for (type of discovery.propertyTypes(); track type.id) {
+                    <option [value]="type.id">{{ type.name }}</option>
+                    }
+                </select>
+            </div>
+
+            <div class="field field-grow">
+                <label for="hero-q">Keyword</label>
+                <input
+                    id="hero-q"
+                    type="text"
+                    placeholder="e.g. 3 bedroom, ocean view, office..."
+                    [value]="heroQuery()"
+                    (input)="heroQuery.set($any($event.target).value)" />
+            </div>
+
+            <button type="submit" class="btn-primary">Search Properties</button>
+        </form>
+    </div>
+</section>
+
+<div class="page-container">
+    <!-- BAND 2: Featured Properties Grid -->
+    <section class="section">
+        <div class="section-header">
+            <div>
+                <h2>Featured Listings</h2>
+                <p class="subtitle">Handpicked properties recently added by our
+                    agents</p>
+            </div>
+            <a routerLink="/properties" class="view-all-link">View All Listings
+                →</a>
+        </div>
+
+        @if (discovery.isLoading()) {
+        <div class="skeleton-grid">
+            @for (item of [1, 2, 3, 4]; track item) {
+            <div class="skeleton-card"></div>
+            }
+        </div>
+        } @else {
+        <div class="property-grid">
+            @for (prop of discovery.featuredListings(); track prop.id) {
+            <app-public-property-card [property]="prop" />
+            } @empty {
+            <p class="empty-msg">No featured properties available right now.</p>
+            }
+        </div>
+        }
+    </section>
+
+    <!-- BAND 3: Explore by Neighborhood -->
+    @if (discovery.locations().length > 0) {
+    <section class="section">
+        <div class="section-header">
+            <div>
+                <h2>Explore by Neighborhood</h2>
+                <p class="subtitle">Jump directly into listings in your
+                    preferred area</p>
+            </div>
+        </div>
+
+        <div class="neighborhood-grid">
+            @for (loc of discovery.locations().slice(0, 6); track loc) {
+            <button type="button" class="neighborhood-card"
+                (click)="browseLocation(loc)">
+                <span class="loc-title">{{ loc }}</span>
+                <span class="loc-cta">Explore listings →</span>
+            </button>
+            }
+        </div>
+    </section>
+    }
+
+    <!-- BAND 4: Browse by Category -->
+    @if (discovery.propertyTypes().length > 0) {
+    <section class="section">
+        <div class="section-header">
+            <div>
+                <h2>Browse by Property Type</h2>
+                <p class="subtitle">Filter residential, commercial, and land
+                    opportunities</p>
+            </div>
+        </div>
+
+        <div class="category-row">
+            @for (type of discovery.propertyTypes(); track type.id) {
+            <button type="button" class="category-pill"
+                (click)="browseCategory(type.id)">
+                {{ type.name }}
+            </button>
+            }
+        </div>
+    </section>
+    }
+
+    <!-- BAND 5: Trust & Value Strip -->
+    <section class="trust-strip">
+        <div class="trust-item">
+            <h3>Verified Listings</h3>
+            <p>Every property is managed and reviewed by approved platform
+                agents.</p>
+        </div>
+        <div class="trust-item">
+            <h3>Transparent Pricing</h3>
+            <p>Up-to-date sale and rental pricing with zero hidden middleman
+                fees.</p>
+        </div>
+        <div class="trust-item">
+            <h3>Fast Discovery</h3>
+            <p>Filter instantly by neighborhood, property category, and
+                budget.</p>
+        </div>
+    </section>
+
+    <!-- BAND 6: Agent CTA Banner -->
+    <section class="agent-cta">
+        <div>
+            <h2>Are You a Real Estate Agent or Property Manager?</h2>
+            <p>Sign in to your agent workspace to publish listings, upload photo
+                galleries, and manage inventory.</p>
+        </div>
+        <a routerLink="/login" class="btn-secondary">Open Agent Portal</a>
+    </section>
+</div>

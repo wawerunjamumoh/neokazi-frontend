@@ -1,17 +1,23 @@
 <article class="card">
-    @if (property().images?.length) {
-    <img [src]="property().images![0].url" [alt]="property().title"
-        class="card-img" />
+    @if (!imageLoadFailed() && coverImage(); as image) {
+    <img [src]="image.image_url" [alt]="image.alt_text || property().title"
+        class="card-img" (error)="onImageError()" />
     } @else {
-    <div class="img-placeholder">No Image Available</div>
+    <div class="img-placeholder" role="img"
+        aria-label="No property photo available">
+        <span class="placeholder-icon" aria-hidden="true">⌂</span>
+        <span>No photo available</span>
+    </div>
     }
 
     <div class="card-body">
-        <span class="badge">{{ property().propertyType?.name || 'Property'
+        <span class="badge">{{ property().propertyType.name || 'Property'
             }}</span>
         <h3>{{ property().title }}</h3>
-        <p class="location">{{ property().location }}</p>
-        <p class="price">{{ property().price | currency:'KES ':'symbol':'1.0-0'
+        <p class="location">{{ property().area ? property().area + ', ' : ''
+            }}{{ property().town }}, {{ property().county }}</p>
+        <p class="price">{{ property().price |
+            currency:property().currency:'symbol':'1.0-0'
             }}</p>
 
         <a [routerLink]="['/properties', property().id]"

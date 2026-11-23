@@ -21,7 +21,7 @@
         <!-- Dynamic Property Types from GET /discovery/property-types -->
         <select [value]="discovery.selectedTypeId()"
             (change)="onTypeChange($event)">
-            
+
             <option value>All Property Types</option>
             @for (type of discovery.propertyTypes(); track type.id) {
             <option [value]="type.id">{{ type.name }}</option>
@@ -42,4 +42,14 @@
     <p>No properties match your search filters.</p>
     }
 </div>
+@if (discovery.pagination(); as pagination) {
+<nav class="pagination" aria-label="Property listing pages">
+    <button type="button" (click)="discovery.loadPage(pagination.page - 1)"
+        [disabled]="pagination.page <= 1 || discovery.isLoading()">Previous</button>
+    <span>Page {{ pagination.page }} of {{ pagination.totalPages }} · {{
+        pagination.total }} properties</span>
+    <button type="button" (click)="discovery.loadPage(pagination.page + 1)"
+        [disabled]="pagination.page >= pagination.totalPages || discovery.isLoading()">Next</button>
+</nav>
+}
 }

@@ -29,9 +29,14 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
             if (error.status === 401 && isApiRequest && !isAuthEndpoint) {
                 return authService.refreshToken().pipe(
                     switchMap((res) => {
+                        const accessToken = res.tokens?.accessToken ?? res.accessToken;
+                        if (!accessToken) {
+                            return throwError(() => new Error('Refresh response did not include an access token.'));
+                        }
+
                         // Retry the original failed request with the brand-new accessToken
                         const retryReq = req.clone({
-                            setHeaders: { Authorization: `Bearer ${res.accessToken}` }
+                            setHeaders: { Authorization: `Bearer ${accessToken}` }
                         });
                         return next(retryReq);
                     }),

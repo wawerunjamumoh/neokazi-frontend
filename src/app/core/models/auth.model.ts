@@ -9,12 +9,26 @@ export interface User {
 }
 
 export interface LoginRequest {
+    identifier: string;
+    password: string;
+}
+
+export interface RegisterUserRequest {
+    name: string;
     email: string;
+    phone?: string;
     password: string;
 }
 
 export interface AuthResponse {
-    accessToken: string;
+    message?: string;
+    /** Some auth endpoints return token values at the top level. */
+    accessToken?: string;
     refreshToken?: string;
+    /** Login response format: { message, tokens: { accessToken, refreshToken } }. */
+    tokens?: {
+        accessToken: string;
+        refreshToken?: string;
+    };
     user?: User;
 }

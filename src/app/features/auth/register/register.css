@@ -1,0 +1,125 @@
+:host {
+    display: block;
+    padding: 3rem 1rem;
+}
+
+.register-card {
+    width: min(100%, 440px);
+    margin: 0 auto;
+    padding: 2rem;
+    border: 1px solid #e2e8f0;
+    border-radius: 1rem;
+    background: #fff;
+    box-shadow: 0 16px 40px rgb(15 23 42 / 7%);
+}
+
+.eyebrow {
+    margin: 0 0 0.4rem;
+    color: #2563eb;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+}
+
+h1 {
+    margin: 0;
+    color: #172554;
+    font-size: 1.8rem;
+}
+
+.intro,
+.sign-in-prompt {
+    color: #64748b;
+}
+
+.intro {
+    margin: 0.5rem 0 1.5rem;
+}
+
+form {
+    display: grid;
+    gap: 1rem;
+}
+
+.form-field {
+    display: grid;
+    gap: 0.4rem;
+}
+
+label {
+    color: #334155;
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+label span {
+    color: #64748b;
+    font-weight: 400;
+}
+
+input {
+    min-height: 44px;
+    box-sizing: border-box;
+    padding: 0.65rem 0.75rem;
+    border: 1px solid #cbd5e1;
+    border-radius: 0.55rem;
+    color: #0f172a;
+    font: inherit;
+}
+
+input:focus {
+    border-color: #2563eb;
+    outline: 3px solid rgb(37 99 235 / 15%);
+}
+
+.field-error {
+    color: #b91c1c;
+    font-size: 0.8rem;
+}
+
+.error-banner {
+    margin-bottom: 1rem;
+    padding: 0.75rem;
+    border-radius: 0.5rem;
+    background: #fee2e2;
+    color: #b91c1c;
+}
+
+.submit-button {
+    min-height: 46px;
+    margin-top: 0.25rem;
+    border: 0;
+    border-radius: 0.6rem;
+    background: #2563eb;
+    color: #fff;
+    font: inherit;
+    font-weight: 650;
+    cursor: pointer;
+}
+
+.submit-button:hover:not(:disabled) {
+    background: #1d4ed8;
+}
+
+.submit-button:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+.sign-in-prompt {
+    margin: 1.25rem 0 0;
+    text-align: center;
+}
+
+.sign-in-prompt a {
+    color: #2563eb;
+    font-weight: 650;
+    text-decoration: none;
+}
+
+@media (max-width: 480px) {
+    .register-card {
+        padding: 1.4rem;
+    }
+}

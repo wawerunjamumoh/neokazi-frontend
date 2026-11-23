@@ -1,0 +1,57 @@
+<header class="site-header">
+    <nav class="navbar" aria-label="Main navigation">
+        <a class="brand" routerLink="/properties" (click)="closeMenu()"
+            aria-label="Neokazi home">
+            <span class="brand-mark" aria-hidden="true">N</span>
+            <span>Neokazi</span>
+        </a>
+
+        <button
+            class="menu-toggle"
+            type="button"
+            [attr.aria-expanded]="menuOpen()"
+            aria-controls="primary-navigation"
+            [attr.aria-label]="menuOpen() ? 'Close navigation menu' : 'Open navigation menu'"
+            (click)="menuOpen.update(open => !open)">
+            <span></span><span></span><span></span>
+        </button>
+
+        <div id="primary-navigation" class="nav-content"
+            [class.is-open]="menuOpen()">
+            <div class="nav-links">
+                <a routerLink="/properties" routerLinkActive="active"
+                    (click)="closeMenu()">Explore homes</a>
+                @if (auth.userRole() === 'AGENT' || auth.userRole() === 'ADMIN')
+                {
+                <a routerLink="/workspace" routerLinkActive="active"
+                    [routerLinkActiveOptions]="{ exact: true }"
+                    (click)="closeMenu()">My properties</a>
+                <a routerLink="/workspace/new" routerLinkActive="active"
+                    (click)="closeMenu()">Add property</a>
+                }
+                @if (auth.userRole() === 'ADMIN') {
+                <a routerLink="/admin/overview" routerLinkActive="active"
+                    (click)="closeMenu()">Dashboard</a>
+                <a routerLink="/admin/users" routerLinkActive="active"
+                    (click)="closeMenu()">Users</a>
+                <a routerLink="/admin/logs" routerLinkActive="active"
+                    (click)="closeMenu()">Audit logs</a>
+                }
+            </div>
+
+            <div class="nav-actions">
+                @if (auth.isAuthenticated()) {
+                <span class="user-greeting">Hi, {{ auth.currentUser()?.name
+                    }}</span>
+                <button class="button button-outline" type="button"
+                    (click)="logout()">Sign out</button>
+                } @else {
+                <a class="register-link" routerLink="/register"
+                    (click)="closeMenu()">Create account</a>
+                <a class="button button-primary" routerLink="/login"
+                    (click)="closeMenu()">Sign in</a>
+                }
+            </div>
+        </div>
+    </nav>
+</header>

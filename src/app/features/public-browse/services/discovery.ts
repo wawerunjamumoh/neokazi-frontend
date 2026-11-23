@@ -1,7 +1,12 @@
 import { Injectable, inject, signal, computed } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '../../../../environments/environment.development';
-import { PropertyType, PublicProperty } from '../../../core/models/property.model';
+import {
+    PropertyType,
+    PublicProperty,
+    PublicPropertyListResponse,
+    PublicPropertyPagination
+} from '../../../core/models/property.model';
 
 @Injectable({ providedIn: 'root' })
 export class DiscoveryService {
@@ -13,6 +18,9 @@ export class DiscoveryService {
     readonly locations = signal<string[]>([]);
     readonly propertyTypes = signal<PropertyType[]>([]);
     readonly isLoading = signal<boolean>(false);
+    readonly pagination = signal<PublicPropertyPagination | null>(null);
+    readonly allListings = this._listings.asReadonly();
+    readonly featuredListings = computed(() => this._listings().slice(0, 6));
 
     // 2. Customer filter signals
     readonly searchQuery = signal<string>('');
@@ -26,13 +34,18 @@ export class DiscoveryService {
         const typeId = this.selectedTypeId();
 
         return this._listings().filter((item) => {
+            const location = [item.area, item.town, item.county]
+                .filter((part): part is string => Boolean(part))
+                .join(', ');
+            const searchableLocation = location.toLowerCase();
             const matchesQuery =
                 !query ||
                 item.title.toLowerCase().includes(query) ||
-                item.location.toLowerCase().includes(query);
+                searchableLocation.includes(query);
 
-            const matchesLocation = !loc || item.location === loc;
-            const matchesType = !typeId || item.propertyType?.id === typeId;
+            const matchesLocation =
+                !loc || [item.area, item.town, item.county].includes(loc);
+            const matchesType = !typeId || item.property_type_id === typeId;
 
             return matchesQuery && matchesLocation && matchesType;
         });
@@ -40,19 +53,67 @@ export class DiscoveryService {
 
     // Load initial discovery data
     loadDiscoveryData() {
-        this.isLoading.set(true);
-
-        this.http.get<string[]>(`${this.apiUrl}/discovery/locations`).subscribe({
-            next: (locs) => this.locations.set(locs)
+        this.http.get<unknown>(`${this.apiUrl}/discovery/locations`).subscribe({
+            next: (response) => this.locations.set(this.normalizeLocations(response))
         });
 
         this.http.get<PropertyType[]>(`${this.apiUrl}/discovery/property-types`).subscribe({
             next: (types) => this.propertyTypes.set(types)
         });
 
-        this.http.get<PublicProperty[]>(`${this.apiUrl}/properties/public/listings`).subscribe({
-            next: (data) => {
-                this._listings.set(data);
+        this.loadListings(1);
+    }
+
+    private normalizeLocations(response: unknown): string[] {
+        const payload = response && typeof response === 'object' && !Array.isArray(response)
+            ? response as Record<string, unknown>
+            : null;
+        const entries = Array.isArray(response)
+            ? response
+            : Array.isArray(payload?.['data'])
+                ? payload['data']
+                : Array.isArray(payload?.['locations'])
+                    ? payload['locations']
+                    : [];
+
+        const values = entries.flatMap((entry): string[] => {
+            if (typeof entry === 'string') {
+                return [entry.trim()].filter(Boolean);
+            }
+            if (!entry || typeof entry !== 'object') {
+                return [];
+            }
+
+            const location = entry as Record<string, unknown>;
+            const fields = ['name', 'label', 'area', 'town', 'county', 'city', 'neighborhood', 'location'];
+            return fields.flatMap((field) => {
+                const value = location[field];
+                if (typeof value === 'string') return [value.trim()].filter(Boolean);
+                if (value && typeof value === 'object' && !Array.isArray(value)) {
+                    return this.normalizeLocations([value]);
+                }
+                return [];
+            });
+        });
+
+        return [...new Set(values)];
+    }
+
+    loadPage(page: number) {
+        const totalPages = this.pagination()?.totalPages ?? 1;
+        if (page >= 1 && page <= totalPages) {
+            this.loadListings(page);
+        }
+    }
+
+    private loadListings(page: number) {
+        this.isLoading.set(true);
+        this.http.get<PublicPropertyListResponse>(`${this.apiUrl}/properties/public/listings`, {
+            params: { page }
+        }).subscribe({
+            next: (response) => {
+                this._listings.set(response.data);
+                this.pagination.set(response.pagination);
                 this.isLoading.set(false);
             },
             error: () => this.isLoading.set(false)

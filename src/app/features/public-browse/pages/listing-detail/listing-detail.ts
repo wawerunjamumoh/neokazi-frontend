@@ -19,6 +19,31 @@ export class ListingDetail implements OnInit {
   property = signal<PublicProperty | null>(null);
   isLoading = signal(true);
 
+  availableImages() {
+    return (this.property()?.images ?? [])
+      .filter((image) => typeof image.image_url === 'string' && image.image_url.trim());
+  }
+
+  whatsAppUrl(property: PublicProperty): string | null {
+    const rawPhone = property.agent?.phone_number
+      || property.agent?.phone
+      || property.agent_phone_number;
+    if (!rawPhone) return null;
+
+    let phone = rawPhone.replace(/\D/g, '');
+    if (rawPhone.trim().startsWith('00')) {
+      phone = phone.replace(/^00/, '');
+    } else if (phone.startsWith('0')) {
+      // Public listings use KES and Kenyan locations; convert local format to +254.
+      phone = `254${phone.slice(1)}`;
+    }
+    if (!phone) return null;
+
+    const location = [property.town, property.county].filter(Boolean).join(', ');
+    const message = `Hello, I'm interested in ${property.title}${location ? ` in ${location}` : ''}.`;
+    return `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
+  }
+
   ngOnInit() {
     this.discovery.getListingById(this.id()).subscribe({
       next: (data) => {
