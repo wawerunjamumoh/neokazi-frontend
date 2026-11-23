@@ -16,7 +16,20 @@ export const routes: Routes = [
         path: 'workspace',
         canMatch: [roleGuard],
         data: { roles: ['AGENT', 'ADMIN'] },
-        loadComponent: () => Promise.resolve(LoginComponent)
+        children: [
+            {
+                path: '',
+                loadComponent: () => import('./features/workspace/pages/my-properties/my-properties').then(m => m.MyProperties)
+            },
+            {
+                path: 'new',
+                loadComponent: () => import('./features/workspace/pages/property-editor/property-editor').then(m => m.PropertyEditor)
+            },
+            {
+                path: 'edit/:id',
+                loadComponent: () => import('./features/workspace/pages/property-editor/property-editor').then(m => m.PropertyEditor)
+            }
+        ]
     },
     {
         path: 'admin',

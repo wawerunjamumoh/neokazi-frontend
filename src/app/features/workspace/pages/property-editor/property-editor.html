@@ -1,0 +1,56 @@
+<a routerLink="/workspace">← Back to Workspace</a>
+<h1>{{ id() ? 'Edit Property' : 'Create New Property' }}</h1>
+
+<form [formGroup]="form" (ngSubmit)="onSave()"
+    style="display: grid; gap: 0.75rem; max-width: 500px;">
+    <label>Title <input formControlName="title"
+            placeholder="e.g. 3 Bedroom Apartment in Nyali" /></label>
+    <label>Location <input formControlName="location"
+            placeholder="e.g. Nyali, Mombasa" /></label>
+    <label>Price (KES) <input type="number" formControlName="price" /></label>
+
+    <label>
+        Property Type
+        <select formControlName="propertyTypeId">
+            <option value>Select type...</option>
+            @for (type of discovery.propertyTypes(); track type.id) {
+            <option [value]="type.id">{{ type.name }}</option>
+            }
+        </select>
+    </label>
+
+    <label>Description <textarea formControlName="description"
+            rows="4"></textarea></label>
+
+    <button type="submit" [disabled]="form.invalid || isSaving()">
+        {{ isSaving() ? 'Saving...' : (id() ? 'Save Changes' :
+        'Create & Continue to Photos') }}
+    </button>
+</form>
+
+<!-- Image Manager (Unlocks once property has an ID) -->
+@if (id()) {
+<hr style="margin: 2rem 0;" />
+<h2>Property Photos</h2>
+
+<input type="file" accept="image/*" (change)="onFileSelected($event)"
+    [disabled]="isUploading()" />
+@if (isUploading()) { <span>Uploading to cloud storage...</span> }
+
+<div style="display: flex; gap: 1rem; flex-wrap: wrap; margin-top: 1rem;">
+    @for (img of images(); track img.id; let i = $index) {
+    <div style="border: 1px solid #ccc; padding: 0.5rem; text-align: center;">
+        <img [src]="img.url" width="150" height="100"
+            style="object-fit: cover; display: block;" />
+        <div style="margin-top: 0.5rem;">
+            <button type="button" (click)="moveImage(i, -1)"
+                [disabled]="i === 0">←</button>
+            <button type="button" (click)="moveImage(i, 1)"
+                [disabled]="i === images().length - 1">→</button>
+            <button type="button"
+                (click)="onDeleteImage(img.id)">Delete</button>
+        </div>
+    </div>
+    }
+</div>
+}
