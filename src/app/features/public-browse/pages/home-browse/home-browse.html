@@ -1,0 +1,45 @@
+<section class="browse-header">
+    <h1>Find Your Next Property</h1>
+
+    <div class="filter-bar">
+        <!-- Text Search -->
+        <input
+            type="search"
+            placeholder="Search title or neighborhood..."
+            [value]="discovery.searchQuery()"
+            (input)="onSearchInput($event)" />
+
+        <!-- Dynamic Locations from GET /discovery/locations -->
+        <select [value]="discovery.selectedLocation()"
+            (change)="onLocationChange($event)">
+            <option value>All Locations</option>
+            @for (loc of discovery.locations(); track loc) {
+            <option [value]="loc">{{ loc }}</option>
+            }
+        </select>
+
+        <!-- Dynamic Property Types from GET /discovery/property-types -->
+        <select [value]="discovery.selectedTypeId()"
+            (change)="onTypeChange($event)">
+            
+            <option value>All Property Types</option>
+            @for (type of discovery.propertyTypes(); track type.id) {
+            <option [value]="type.id">{{ type.name }}</option>
+            }
+        </select>
+
+        <button type="button" (click)="discovery.resetFilters()">Reset</button>
+    </div>
+</section>
+
+@if (discovery.isLoading()) {
+<p>Loading properties...</p>
+} @else {
+<div class="property-grid">
+    @for (item of discovery.filteredListings(); track item.id) {
+    <app-public-property-card [property]="item" />
+    } @empty {
+    <p>No properties match your search filters.</p>
+    }
+</div>
+}

@@ -1,0 +1,21 @@
+<a routerLink="/properties">← Back to Listings</a>
+
+@if (isLoading()) {
+<p>Loading property details...</p>
+} @else if (property(); as prop) {
+<article class="detail-view">
+    <h1>{{ prop.title }}</h1>
+    <p>{{ prop.location }} • {{ prop.propertyType?.name }}</p>
+    <h2>{{ prop.price | currency:'KES ':'symbol':'1.0-0' }}</h2>
+
+    <div class="gallery">
+        @for (img of prop.images; track img.id) {
+        <img [src]="img.url" [alt]="prop.title" />
+        }
+    </div>
+
+    <p>{{ prop.description }}</p>
+</article>
+} @else {
+<p>Property not found.</p>
+}
