@@ -2,7 +2,7 @@ import { Injectable, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { tap } from 'rxjs';
 import { environment } from '../../../../environments/environment.development';
-import { CreatePropertyDto, ManagedProperty } from '../../../core/models/property.model';
+import { CreatePropertyDto, ManagedProperty, PropertyCreateResponse } from '../../../core/models/property.model';
 
 @Injectable({ providedIn: 'root' })
 export class PropertyService {
@@ -29,9 +29,7 @@ export class PropertyService {
     }
 
     create(payload: CreatePropertyDto) {
-        return this.http.post<ManagedProperty>(`${this.apiUrl}/`, payload).pipe(
-            tap((created) => this._properties.update((list) => [created, ...list]))
-        );
+        return this.http.post<PropertyCreateResponse>(`${this.apiUrl}/`, payload);
     }
 
     update(id: string, payload: Partial<CreatePropertyDto>) {

@@ -1,0 +1,53 @@
+@let company = companyService.profile();
+
+<section class="bg-surface-primary text-ink-primary font-body py-14 sm:py-20">
+    <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div
+            class="bg-surface-card border border-border-subtle rounded-lg p-6 sm:p-10 shadow-card space-y-6">
+            <div class="border-b border-border-subtle pb-6">
+                <span class="text-badge uppercase text-brand-royal">Legal
+                    Documentation</span>
+                <h1 class="font-heading text-h1 text-ink-primary mt-1">Terms of
+                    Service</h1>
+                <p class="text-specs text-ink-muted mt-1">Last updated: {{
+                    lastUpdated }}</p>
+            </div>
+
+            <div class="space-y-5 text-body-default text-ink-secondary">
+                <div>
+                    <h2 class="font-heading text-h2 text-ink-primary mb-2">1.
+                        Acceptance of Terms</h2>
+                    <p>
+                        By accessing or using the {{ company?.companyName ||
+                        'Neo Kazi Services' }} website and property listing
+                        services, you agree to comply with these Terms of
+                        Service and all applicable real estate and data laws.
+                    </p>
+                </div>
+
+                <div>
+                    <h2 class="font-heading text-h2 text-ink-primary mb-2">2.
+                        Property Listings & Availability</h2>
+                    <p>
+                        While we verify listings for accuracy, property
+                        availability, pricing, and specifications are subject to
+                        change without prior notice. Formal lease or sale
+                        agreements are governed by signed contracts between the
+                        respective parties.
+                    </p>
+                </div>
+
+                <div>
+                    <h2 class="font-heading text-h2 text-ink-primary mb-2">3.
+                        Agent & Owner Accounts</h2>
+                    <p>
+                        Authorized agents and property owners using our
+                        workspace agree to submit truthful property
+                        descriptions, accurate pricing, and authorized media
+                        only.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

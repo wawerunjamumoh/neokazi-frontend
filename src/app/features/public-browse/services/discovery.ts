@@ -22,6 +22,10 @@ export class DiscoveryService {
     readonly allListings = this._listings.asReadonly();
     readonly featuredListings = computed(() => this._listings().slice(0, 6));
 
+    readonly minPrice = signal<number | null>(null);
+    readonly maxPrice = signal<number | null>(null);
+    readonly sortBy = signal<'default' | 'price-asc' | 'price-desc'>('default');
+
     // 2. Customer filter signals
     readonly searchQuery = signal<string>('');
     readonly selectedLocation = signal<string>('');
@@ -30,25 +34,38 @@ export class DiscoveryService {
     // 3. Computed signal: automatically recalculates whenever ANY signal above changes!
     readonly filteredListings = computed(() => {
         const query = this.searchQuery().toLowerCase().trim();
-        const loc = this.selectedLocation();
+        const loc = this.selectedLocation().toLowerCase().trim();
         const typeId = this.selectedTypeId();
+        const min = this.minPrice();
+        const max = this.maxPrice();
+        const sort = this.sortBy();
 
-        return this._listings().filter((item) => {
-            const location = [item.area, item.town, item.county]
+        const filtered = this._listings().filter((item) => {
+            const itemLocation = [item.area, item.town, item.county]
                 .filter((part): part is string => Boolean(part))
                 .join(', ');
-            const searchableLocation = location.toLowerCase();
+            const normalizedLocation = itemLocation.toLowerCase();
+            const price = Number(item.price);
+
             const matchesQuery =
                 !query ||
                 item.title.toLowerCase().includes(query) ||
-                searchableLocation.includes(query);
+                normalizedLocation.includes(query);
+            const matchesLocation = !loc || normalizedLocation.includes(loc);
+            const matchesType = !typeId || item.propertyType?.id === typeId;
+            const matchesMin = min === null || (Number.isFinite(price) && price >= min);
+            const matchesMax = max === null || (Number.isFinite(price) && price <= max);
 
-            const matchesLocation =
-                !loc || [item.area, item.town, item.county].includes(loc);
-            const matchesType = !typeId || item.property_type_id === typeId;
-
-            return matchesQuery && matchesLocation && matchesType;
+            return matchesQuery && matchesLocation && matchesType && matchesMin && matchesMax;
         });
+
+        if (sort === 'price-asc') {
+            return [...filtered].sort((a, b) => Number(a.price) - Number(b.price));
+        }
+        if (sort === 'price-desc') {
+            return [...filtered].sort((a, b) => Number(b.price) - Number(a.price));
+        }
+        return filtered;
     });
 
     // Load initial discovery data

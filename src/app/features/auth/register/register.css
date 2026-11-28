@@ -7,15 +7,15 @@
     width: min(100%, 440px);
     margin: 0 auto;
     padding: 2rem;
-    border: 1px solid #e2e8f0;
-    border-radius: 1rem;
-    background: #fff;
-    box-shadow: 0 16px 40px rgb(15 23 42 / 7%);
+    border: 1px solid var(--border-subtle);
+    border-radius: 16px;
+    background: var(--surface-card);
+    box-shadow: 0 4px 20px rgb(30 32 34 / 6%);
 }
 
 .eyebrow {
     margin: 0 0 0.4rem;
-    color: #2563eb;
+    color: var(--brand-terracotta);
     font-size: 0.78rem;
     font-weight: 700;
     letter-spacing: 0.1em;
@@ -24,13 +24,14 @@
 
 h1 {
     margin: 0;
-    color: #172554;
+    color: var(--brand-navy);
+    font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
     font-size: 1.8rem;
 }
 
 .intro,
 .sign-in-prompt {
-    color: #64748b;
+    color: var(--ink-secondary);
 }
 
 .intro {
@@ -48,13 +49,13 @@ form {
 }
 
 label {
-    color: #334155;
+    color: var(--ink-primary);
     font-size: 0.9rem;
     font-weight: 600;
 }
 
 label span {
-    color: #64748b;
+    color: var(--ink-muted);
     font-weight: 400;
 }
 
@@ -62,15 +63,16 @@ input {
     min-height: 44px;
     box-sizing: border-box;
     padding: 0.65rem 0.75rem;
-    border: 1px solid #cbd5e1;
-    border-radius: 0.55rem;
-    color: #0f172a;
+    border: 1px solid var(--border-subtle);
+    border-radius: 10px;
+    background: var(--surface-primary);
+    color: var(--ink-primary);
     font: inherit;
 }
 
 input:focus {
-    border-color: #2563eb;
-    outline: 3px solid rgb(37 99 235 / 15%);
+    border-color: var(--brand-royal);
+    outline: 3px solid rgb(38 74 158 / 15%);
 }
 
 .field-error {
@@ -82,16 +84,16 @@ input:focus {
     margin-bottom: 1rem;
     padding: 0.75rem;
     border-radius: 0.5rem;
-    background: #fee2e2;
-    color: #b91c1c;
+    background: #fcebea;
+    color: var(--brand-terracotta);
 }
 
 .submit-button {
     min-height: 46px;
     margin-top: 0.25rem;
     border: 0;
-    border-radius: 0.6rem;
-    background: #2563eb;
+    border-radius: 10px;
+    background: var(--brand-navy);
     color: #fff;
     font: inherit;
     font-weight: 650;
@@ -99,7 +101,7 @@ input:focus {
 }
 
 .submit-button:hover:not(:disabled) {
-    background: #1d4ed8;
+    background: var(--brand-navy-hover);
 }
 
 .submit-button:disabled {
@@ -113,7 +115,7 @@ input:focus {
 }
 
 .sign-in-prompt a {
-    color: #2563eb;
+    color: var(--brand-royal);
     font-weight: 650;
     text-decoration: none;
 }

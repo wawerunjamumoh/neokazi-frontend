@@ -1,7 +1,7 @@
 import { Injectable, inject, signal, computed } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
-import { tap, switchMap, catchError, of } from 'rxjs';
+import { tap, switchMap, catchError, map, of } from 'rxjs';
 import { environment } from '../../../environments/environment.development';
 import { AuthResponse, LoginRequest, RegisterUserRequest, User } from '../models/auth.model';
 
@@ -49,8 +49,6 @@ export class AuthService {
                 const token = this.getToken();
                 if (!token) return of(null);
 
-                // The login endpoint returns tokens only. Load the profile for role data,
-                // then fall back to role claims in the access token if /auth/me is unavailable.
                 return this.fetchUserProfile().pipe(
                     switchMap((user) => {
                         if (user?.role) return of(user);
@@ -85,7 +83,8 @@ export class AuthService {
     }
 
     private fetchUserProfile() {
-        return this.http.get<User>(`${this.apiUrl}/me`).pipe(
+        return this.http.get<User | { user: User }>(`${this.apiUrl}/me`).pipe(
+            map((res): User => ('user' in res && res.user ? res.user : (res as User))),
             tap((user) => this._currentUser.set(user))
         );
     }
@@ -139,6 +138,6 @@ export class AuthService {
         localStorage.removeItem('access_token');
         localStorage.removeItem('refresh_token');
         this._currentUser.set(null);
-        this.router.navigate(['/login']);
+        this.router.navigate(['/']);
     }
 }

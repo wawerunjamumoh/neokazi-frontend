@@ -9,6 +9,13 @@ export interface PropertyImage {
     id: string;
     url: string;
     order: number;
+    property_id?: string;
+    image_url?: string;
+    file_key?: string;
+    alt_text?: string | null;
+    is_cover?: boolean;
+    display_order?: number;
+    created_at?: string;
 }
 
 /** Public listing image shape returned by the public listings endpoints. */
@@ -52,8 +59,13 @@ export interface PublicProperty {
     propertyType: PublicPropertyType;
     images?: PublicPropertyImage[] | null;
     agent?: PublicPropertyAgent | null;
-    /** Optional flat contact field for APIs that expose the agent number directly. */
     agent_phone_number?: string | null;
+}
+
+export function formatPropertyLocation(prop: Pick<PublicProperty, 'area' | 'town' | 'county'>): string {
+    return [prop.area, prop.town, prop.county]
+        .filter((part): part is string => Boolean(part?.trim()))
+        .join(', ');
 }
 
 export interface PublicPropertyPagination {
@@ -83,14 +95,58 @@ export interface ManagedProperty {
 }
 
 export interface CreatePropertyDto {
+    property_type_id: string;
     title: string;
     description: string;
-    location: string;
+    purpose: 'RENT' | 'SALE';
     price: number;
-    propertyTypeId: string;
+    currency: 'KES';
+    county: string;
+    town: string;
+    area: string | null;
+    address: string | null;
+    bedrooms: number | null;
+    bathrooms: number | null;
+    size_value: string | null;
+    size_unit: string | null;
+    availability_status: 'AVAILABLE' | 'UNAVAILABLE';
+    publication_status: 'DRAFT' | 'PUBLISHED' | 'ARCHIVED';
+}
+
+export interface PropertyCreateResponse {
+    id?: string;
+    data?: { id: string };
+    property?: { id: string };
+}
+
+export interface CreateUploadUrlDto {
+    mimeType: 'image/jpeg' | 'image/png' | 'image/webp';
 }
 
 export interface UploadUrlResponse {
-    uploadUrl: string;
-    imageId: string;
+    uploadUrl?: string;
+    upload_url?: string;
+    presignedUrl?: string;
+    fileKey?: string;
+    imageId?: string;
+    image_id?: string;
+    id?: string;
+}
+
+export interface ImageConfirmResponse {
+    message?: string;
+    id?: string;
+    url?: string | null;
+    image_url?: string | null;
+    imageId?: string;
+    order?: number;
+    display_order?: number;
+    data?: {
+        message?: string;
+        id?: string;
+        url?: string | null;
+        image_url?: string | null;
+        order?: number;
+        display_order?: number;
+    };
 }

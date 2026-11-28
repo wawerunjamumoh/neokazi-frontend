@@ -6,8 +6,8 @@
     position: sticky;
     z-index: 20;
     top: 0;
-    border-bottom: 1px solid #e8eaf0;
-    background: rgb(255 255 255 / 96%);
+    border-bottom: 1px solid var(--border-subtle);
+    background: rgb(249 247 244 / 94%);
     backdrop-filter: blur(12px);
 }
 
@@ -25,23 +25,20 @@
     display: inline-flex;
     align-items: center;
     gap: 0.65rem;
-    color: #172554;
+    color: var(--brand-navy);
+    font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
     font-size: 1.25rem;
     font-weight: 750;
     letter-spacing: -0.04em;
     text-decoration: none;
 }
 
-.brand-mark {
-    width: 2rem;
-    height: 2rem;
-    display: grid;
-    place-items: center;
-    border-radius: 0.7rem;
-    background: #2563eb;
-    color: #fff;
-    font-size: 1rem;
-    letter-spacing: 0;
+.brand-logo {
+    display: block;
+    width: auto;
+    height: 44px;
+    max-width: 190px;
+    object-fit: contain;
 }
 
 .nav-content,
@@ -62,7 +59,7 @@
 }
 
 .nav-links a {
-    color: #475569;
+    color: var(--ink-secondary);
     font-size: 0.94rem;
     font-weight: 550;
     text-decoration: none;
@@ -71,7 +68,7 @@
 
 .nav-links a:hover,
 .nav-links a.active {
-    color: #2563eb;
+    color: var(--brand-royal);
 }
 
 .nav-actions {
@@ -79,7 +76,7 @@
 }
 
 .register-link {
-    color: #475569;
+    color: var(--ink-secondary);
     font-size: 0.9rem;
     font-weight: 600;
     text-decoration: none;
@@ -89,10 +86,165 @@
     color: #2563eb;
 }
 
+.profile-menu {
+    position: relative;
+}
+
+.profile-trigger {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.35rem 0.45rem;
+    border: 1px solid transparent;
+    border-radius: 12px;
+    background: transparent;
+    color: var(--ink-primary);
+    cursor: pointer;
+}
+
+.profile-trigger:hover,
+.profile-trigger[aria-expanded="true"] {
+    border-color: var(--border-subtle);
+    background: var(--surface-card);
+}
+
+.profile-avatar {
+    width: 36px;
+    height: 36px;
+    display: grid;
+    flex: 0 0 auto;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--brand-navy);
+    color: white;
+    font-size: 0.75rem;
+    font-weight: 750;
+}
+
+.profile-avatar-large {
+    width: 44px;
+    height: 44px;
+}
+
+.profile-copy {
+    display: grid;
+    min-width: 0;
+    text-align: left;
+}
+
+.profile-name {
+    max-width: 140px;
+    overflow: hidden;
+    color: var(--ink-primary);
+    font-size: 0.875rem;
+    font-weight: 700;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.profile-role {
+    color: var(--ink-muted);
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.profile-chevron {
+    color: var(--ink-muted);
+    font-size: 0.75rem;
+}
+
+.profile-card {
+    position: absolute;
+    z-index: 30;
+    top: calc(100% + 0.65rem);
+    right: 0;
+    width: 260px;
+    overflow: hidden;
+    border: 1px solid var(--border-subtle);
+    border-radius: 14px;
+    background: var(--surface-card);
+    box-shadow: 0 16px 40px rgb(30 32 34 / 14%);
+}
+
+.profile-card-header {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 1rem;
+    border-bottom: 1px solid var(--border-subtle);
+}
+
+.profile-card-header div {
+    min-width: 0;
+    display: grid;
+}
+
+.profile-card-header strong,
+.profile-card-header span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.profile-card-header strong {
+    color: var(--ink-primary);
+    font-size: 0.875rem;
+}
+
+.profile-card-header div span {
+    color: var(--ink-secondary);
+    font-size: 0.75rem;
+}
+
+.profile-card-meta {
+    display: flex;
+    justify-content: space-between;
+    margin: 0.75rem;
+    padding: 0.65rem 0.75rem;
+    border-radius: 8px;
+    background: var(--surface-primary);
+    color: var(--ink-secondary);
+    font-size: 0.75rem;
+}
+
+.profile-card-meta strong {
+    color: var(--brand-royal);
+}
+
+.profile-card a,
+.profile-card > button {
+    width: 100%;
+    min-height: 42px;
+    display: flex;
+    align-items: center;
+    padding: 0.65rem 1rem;
+    border: 0;
+    background: transparent;
+    color: var(--ink-primary);
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.profile-card a:hover,
+.profile-card > button:hover {
+    background: var(--surface-primary);
+    color: var(--brand-royal);
+}
+
+.profile-card > button {
+    border-top: 1px solid var(--border-subtle);
+    color: var(--brand-terracotta);
+}
+
 .user-greeting {
     max-width: 13rem;
     overflow: hidden;
-    color: #475569;
+    color: var(--ink-secondary);
     font-size: 0.9rem;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -115,23 +267,23 @@
 }
 
 .button-primary {
-    background: #2563eb;
+    background: var(--brand-navy);
     color: white;
 }
 
 .button-primary:hover {
-    background: #1d4ed8;
+    background: var(--brand-navy-hover);
 }
 
 .button-outline {
-    border-color: #d7deea;
-    background: white;
-    color: #334155;
+    border-color: var(--border-subtle);
+    background: var(--surface-card);
+    color: var(--brand-navy);
 }
 
 .button-outline:hover {
-    border-color: #94a3b8;
-    background: #f8fafc;
+    border-color: var(--brand-navy);
+    background: var(--surface-subtle);
 }
 
 .menu-toggle {
@@ -153,9 +305,9 @@
         align-items: center;
         justify-content: center;
         gap: 5px;
-        border: 1px solid #e2e8f0;
+        border: 1px solid var(--border-subtle);
         border-radius: 0.65rem;
-        background: white;
+        background: var(--surface-card);
         cursor: pointer;
     }
 
@@ -163,7 +315,7 @@
         width: 18px;
         height: 2px;
         border-radius: 2px;
-        background: #334155;
+        background: var(--brand-navy);
     }
 
     .nav-content {
@@ -174,8 +326,8 @@
         display: none;
         align-items: stretch;
         padding: 1rem;
-        border-bottom: 1px solid #e8eaf0;
-        background: white;
+        border-bottom: 1px solid var(--border-subtle);
+        background: var(--surface-primary);
         box-shadow: 0 14px 24px rgb(15 23 42 / 8%);
     }
 
@@ -203,11 +355,30 @@
     .nav-actions {
         gap: 0.75rem;
         padding-top: 0.75rem;
-        border-top: 1px solid #eef2f7;
+        border-top: 1px solid var(--border-subtle);
     }
 
-    .user-greeting {
+    .profile-menu,
+    .profile-trigger {
+        width: 100%;
+    }
+
+    .profile-trigger {
+        justify-content: flex-start;
+    }
+
+    .profile-copy {
+        flex: 1;
+    }
+
+    .profile-name {
         max-width: none;
-        padding: 0.4rem 0;
+    }
+
+    .profile-card {
+        position: static;
+        width: 100%;
+        margin-top: 0.25rem;
+        box-shadow: none;
     }
 }

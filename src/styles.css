@@ -2,3 +2,88 @@
 
 @config "../tailwind.config.js";
 @import 'tailwindcss';
+
+:root {
+    color-scheme: light;
+    --brand-navy: #1a3668;
+    --brand-navy-hover: #12264a;
+    --brand-terracotta: #a81813;
+    --brand-royal: #264a9e;
+    --surface-primary: #f9f7f4;
+    --surface-card: #ffffff;
+    --surface-subtle: #efece6;
+    --border-subtle: #e2ddd5;
+    --ink-primary: #1e2022;
+    --ink-secondary: #5a6068;
+    --ink-muted: #8c939d;
+    --status-success: #1e7e52;
+    --status-warning: #d97706;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    color: var(--ink-primary);
+    background: var(--surface-primary);
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+body {
+    min-width: 320px;
+    min-height: 100vh;
+    margin: 0;
+    background: var(--surface-primary);
+    color: var(--ink-primary);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+}
+
+button,
+input,
+select,
+textarea {
+    font: inherit;
+}
+
+img,
+svg,
+video,
+canvas {
+    max-width: 100%;
+}
+
+main,
+section,
+article,
+aside,
+nav,
+header,
+footer,
+form,
+div,
+table {
+    min-width: 0;
+}
+
+html,
+body,
+app-root {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+    outline: 3px solid rgb(38 74 158 / 28%);
+    outline-offset: 2px;
+}

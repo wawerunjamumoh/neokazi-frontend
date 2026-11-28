@@ -1,41 +1,44 @@
-<header
-    style="display: flex; justify-content: space-between; align-items: center;">
-    <h1>My Properties</h1>
-    <a routerLink="/workspace/new">+ Add New Property</a>
+<header style="display:flex; justify-content:space-between; align-items:center; gap:1rem; margin-bottom:1.5rem; flex-wrap:wrap;">
+    <div>
+        <h1 style="margin:0; color:#172554; font-size:1.75rem;">My Properties</h1>
+        <p style="margin:.4rem 0 0; color:#64748b;">Manage your listings and keep their details up to date.</p>
+    </div>
+    <a routerLink="/workspace/new" style="display:inline-flex; align-items:center; padding:.7rem 1rem; border-radius:.5rem; background:#2563eb; color:#fff; text-decoration:none; font-weight:600; box-shadow:0 2px 6px #0f172a20;">+ Add New Property</a>
 </header>
 
 @if (propertyService.isLoading()) {
-<p>Loading workspace properties...</p>
+<div style="padding:2rem; text-align:center; color:#64748b; background:#f8fafc; border:1px solid #e2e8f0; border-radius:.75rem;">Loading workspace properties...</div>
 } @else {
-<table border="1" cellpadding="8" cellspacing="0" width="100%">
+<div style="overflow-x:auto; background:#fff; border:1px solid #e2e8f0; border-radius:.75rem; box-shadow:0 4px 14px #0f172a0a;">
+<table style="width:100%; min-width:680px; border-collapse:collapse; text-align:left;">
     <thead>
-        <tr>
-            <th>Title</th>
-            <th>Location</th>
-            <th>Price</th>
-            <th>Status</th>
-            <th>Actions</th>
+        <tr style="background:#f8fafc; color:#475569;">
+            <th style="padding:.9rem 1rem; border-bottom:1px solid #e2e8f0; font-size:.75rem; text-transform:uppercase; letter-spacing:.05em;">Title</th>
+            <th style="padding:.9rem 1rem; border-bottom:1px solid #e2e8f0; font-size:.75rem; text-transform:uppercase; letter-spacing:.05em;">Location</th>
+            <th style="padding:.9rem 1rem; border-bottom:1px solid #e2e8f0; font-size:.75rem; text-transform:uppercase; letter-spacing:.05em;">Price</th>
+            <th style="padding:.9rem 1rem; border-bottom:1px solid #e2e8f0; font-size:.75rem; text-transform:uppercase; letter-spacing:.05em;">Status</th>
+            <th style="padding:.9rem 1rem; border-bottom:1px solid #e2e8f0; font-size:.75rem; text-transform:uppercase; letter-spacing:.05em;">Actions</th>
         </tr>
     </thead>
     <tbody>
         @for (prop of propertyService.properties(); track prop.id) {
-        <tr>
-            <td>{{ prop.title }}</td>
-            <td>{{ prop.location }}</td>
-            <td>{{ prop.price | currency:'KES ':'symbol':'1.0-0' }}</td>
-            <td><strong>{{ prop.status }}</strong></td>
-            <td>
-                <a [routerLink]="['/workspace/edit', prop.id]">Edit & Photos</a>
+        <tr style="color:#334155;">
+            <td style="padding:1rem; border-bottom:1px solid #f1f5f9; font-weight:600; color:#0f172a;">{{ prop.title }}</td>
+            <td style="padding:1rem; border-bottom:1px solid #f1f5f9;">{{ prop.location }}</td>
+            <td style="padding:1rem; border-bottom:1px solid #f1f5f9; white-space:nowrap;">{{ prop.price | currency:'KES ':'symbol':'1.0-0' }}</td>
+            <td style="padding:1rem; border-bottom:1px solid #f1f5f9;"><strong style="display:inline-block; padding:.3rem .6rem; border-radius:999px; background:#eff6ff; color:#1d4ed8; font-size:.8rem;">{{ prop.status }}</strong></td>
+            <td style="padding:1rem; border-bottom:1px solid #f1f5f9; white-space:nowrap;">
+                <a [routerLink]="['/workspace/edit', prop.id]" style="color:#2563eb; font-weight:600; text-decoration:none;">Edit & Photos</a>
                 @if (prop.status !== 'ARCHIVED') {
-                <button (click)="onArchive(prop.id)"
-                    style="margin-left: 0.5rem;">Archive</button>
+                <button (click)="onArchive(prop.id)" style="margin-left:.75rem; padding:.45rem .7rem; border:1px solid #fecaca; border-radius:.4rem; background:#fff; color:#b91c1c; font:inherit; font-size:.875rem; cursor:pointer;">Archive</button>
                 }
             </td>
         </tr>
         } @empty {
-        <tr><td colspan="5">No properties found. Click "+ Add New Property" to
+        <tr><td colspan="5" style="padding:2rem 1rem; text-align:center; color:#64748b;">No properties found. Click "+ Add New Property" to
                 create one.</td></tr>
         }
     </tbody>
 </table>
+</div>
 }

@@ -1,55 +1,175 @@
-<section class="browse-header">
-    <h1>Find Your Next Property</h1>
-
-    <div class="filter-bar">
-        <!-- Text Search -->
-        <input
-            type="search"
-            placeholder="Search title or neighborhood..."
-            [value]="discovery.searchQuery()"
-            (input)="onSearchInput($event)" />
-
-        <!-- Dynamic Locations from GET /discovery/locations -->
-        <select [value]="discovery.selectedLocation()"
-            (change)="onLocationChange($event)">
-            <option value>All Locations</option>
-            @for (loc of discovery.locations(); track loc) {
-            <option [value]="loc">{{ loc }}</option>
+<div class="catalog-layout">
+    <!-- LEFT: Sticky Filter Sidebar -->
+    <aside class="filter-sidebar">
+        <div class="sidebar-header">
+            <h2>Filters</h2>
+            @if (hasActiveFilters()) {
+            <button type="button" class="link-btn"
+                (click)="resetAll()">Reset</button>
             }
-        </select>
+        </div>
 
-        <!-- Dynamic Property Types from GET /discovery/property-types -->
-        <select [value]="discovery.selectedTypeId()"
-            (change)="onTypeChange($event)">
+        <div class="filter-group">
+            <label for="filter-q">Keyword or Area</label>
+            <input
+                id="filter-q"
+                type="search"
+                placeholder="e.g. Nyali, 3 bedroom..."
+                [value]="discovery.searchQuery()"
+                (input)="discovery.searchQuery.set($any($event.target).value)" />
+        </div>
 
-            <option value>All Property Types</option>
-            @for (type of discovery.propertyTypes(); track type.id) {
-            <option [value]="type.id">{{ type.name }}</option>
+        <div class="filter-group">
+            <label for="filter-loc">Location (Area / Town / County)</label>
+            <select
+                id="filter-loc"
+                [value]="discovery.selectedLocation()"
+                (change)="discovery.selectedLocation.set($any($event.target).value)">
+                <option value>All Locations</option>
+                @for (loc of discovery.locations(); track loc) {
+                <option [value]="loc">{{ loc }}</option>
+                }
+            </select>
+        </div>
+
+        <div class="filter-group">
+            <label for="filter-type">Property Type</label>
+            <select
+                id="filter-type"
+                [value]="discovery.selectedTypeId()"
+                (change)="discovery.selectedTypeId.set($any($event.target).value)">
+                <option value>All Property Types</option>
+                @for (t of discovery.propertyTypes(); track t.id) {
+                <option [value]="t.id">{{ t.name }}</option>
+                }
+            </select>
+        </div>
+
+        <div class="filter-group">
+            <label>Budget Range (KES)</label>
+            <div class="price-inputs">
+                <input
+                    type="number"
+                    min="0"
+                    placeholder="Min"
+                    [value]="discovery.minPrice() ?? ''"
+                    (input)="onPriceInput('min', $any($event.target).value)" />
+                <input
+                    type="number"
+                    min="0"
+                    placeholder="Max"
+                    [value]="discovery.maxPrice() ?? ''"
+                    (input)="onPriceInput('max', $any($event.target).value)" />
+            </div>
+        </div>
+    </aside>
+
+    <!-- RIGHT: Results Area -->
+    <main class="results-area">
+        <header class="results-toolbar">
+            <p class="count">
+                Showing <strong>{{ discovery.filteredListings().length
+                    }}</strong>
+                {{ discovery.filteredListings().length === 1 ? 'property' :
+                'properties' }} on this page
+                @if (discovery.pagination(); as pagination) {
+                <span>of {{ pagination.total }} total listings</span>
+                }
+            </p>
+
+            <div class="sort-box">
+                <label for="sort-select">Sort by:</label>
+                <select
+                    id="sort-select"
+                    [value]="discovery.sortBy()"
+                    (change)="discovery.sortBy.set($any($event.target).value)">
+                    <option value="default">Newest / Featured</option>
+                    <option value="price-asc">Price: Low to High</option>
+                    <option value="price-desc">Price: High to Low</option>
+                </select>
+            </div>
+        </header>
+
+        <!-- Active Filter Chips -->
+        @if (hasActiveFilters()) {
+        <div class="active-chips">
+            @if (discovery.selectedLocation()) {
+            <span class="chip">
+                Location: {{ discovery.selectedLocation() }}
+                <button type="button"
+                    (click)="discovery.selectedLocation.set('')">×</button>
+            </span>
             }
-        </select>
+            @if (activeTypeName()) {
+            <span class="chip">
+                Type: {{ activeTypeName() }}
+                <button type="button"
+                    (click)="discovery.selectedTypeId.set('')">×</button>
+            </span>
+            }
+            @if (discovery.searchQuery().trim()) {
+            <span class="chip">
+                "{{ discovery.searchQuery() }}"
+                <button type="button"
+                    (click)="discovery.searchQuery.set('')">×</button>
+            </span>
+            }
+            @if (discovery.minPrice() !== null || discovery.maxPrice() !== null)
+            {
+            <span class="chip">
+                KES {{ discovery.minPrice() ?? 0 }} – {{ discovery.maxPrice() ??
+                'Any' }}
+                <button type="button"
+                    (click)="discovery.minPrice.set(null); discovery.maxPrice.set(null)">×</button>
+            </span>
+            }
+        </div>
+        }
 
-        <button type="button" (click)="discovery.resetFilters()">Reset</button>
-    </div>
-</section>
+        <!-- Property Grid -->
+        @if (discovery.isLoading()) {
+        <p>Loading properties...</p>
+        } @else {
+        <div class="property-grid">
+            @for (item of discovery.filteredListings(); track item.id) {
+            <app-public-property-card [property]="item" />
+            } @empty {
+            <div class="empty-state">
+                <h3>No matching properties found</h3>
+                <p>Try widening your budget range or clearing active location
+                    filters.</p>
+                <button type="button" class="btn-reset"
+                    (click)="resetAll()">Clear All Filters</button>
+            </div>
+            }
+        </div>
+        }
 
-@if (discovery.isLoading()) {
-<p>Loading properties...</p>
-} @else {
-<div class="property-grid">
-    @for (item of discovery.filteredListings(); track item.id) {
-    <app-public-property-card [property]="item" />
-    } @empty {
-    <p>No properties match your search filters.</p>
-    }
+        @if (discovery.pagination(); as pagination) {
+        @if (pagination.totalPages > 1) {
+        <nav class="pagination" aria-label="Property listing pages">
+            <button
+                type="button"
+                aria-label="Go to previous page"
+                [disabled]="pagination.page <= 1 || discovery.isLoading()"
+                (click)="goToPage(pagination.page - 1)">Previous</button>
+            @for (page of visiblePages(); track page) {
+            <button
+                type="button"
+                [attr.aria-label]="'Go to page ' + page"
+                [attr.aria-current]="page === pagination.page ? 'page' : null"
+                [disabled]="discovery.isLoading()"
+                (click)="goToPage(page)">{{ page }}</button>
+            }
+            <span aria-live="polite">Page {{ pagination.page }} of {{
+                pagination.totalPages }}</span>
+            <button
+                type="button"
+                aria-label="Go to next page"
+                [disabled]="pagination.page >= pagination.totalPages || discovery.isLoading()"
+                (click)="goToPage(pagination.page + 1)">Next</button>
+        </nav>
+        }
+        }
+    </main>
 </div>
-@if (discovery.pagination(); as pagination) {
-<nav class="pagination" aria-label="Property listing pages">
-    <button type="button" (click)="discovery.loadPage(pagination.page - 1)"
-        [disabled]="pagination.page <= 1 || discovery.isLoading()">Previous</button>
-    <span>Page {{ pagination.page }} of {{ pagination.totalPages }} · {{
-        pagination.total }} properties</span>
-    <button type="button" (click)="discovery.loadPage(pagination.page + 1)"
-        [disabled]="pagination.page >= pagination.totalPages || discovery.isLoading()">Next</button>
-</nav>
-}
-}

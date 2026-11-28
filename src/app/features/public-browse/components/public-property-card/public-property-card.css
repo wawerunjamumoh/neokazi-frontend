@@ -3,17 +3,33 @@
     min-width: 0;
 }
 
+.card {
+    height: 100%;
+    overflow: hidden;
+    border: 1px solid var(--border-subtle);
+    border-radius: 16px;
+    background: var(--surface-card);
+    box-shadow: 0 4px 20px rgb(30 32 34 / 6%);
+    transition: transform 180ms ease, box-shadow 180ms ease;
+}
+
+.card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 30px rgb(30 32 34 / 12%);
+}
+
 .card-img,
 .img-placeholder {
     width: 100%;
-    aspect-ratio: 16 / 10;
-    border-radius: 0.75rem;
+    height: 220px;
+    border-radius: 0;
 }
 
 .card-img {
     display: block;
     object-fit: cover;
-    background: #f1f5f9;
+    object-position: center;
+    background: var(--surface-subtle);
 }
 
 .img-placeholder {
@@ -22,13 +38,77 @@
     align-items: center;
     justify-content: center;
     gap: 0.4rem;
-    background: linear-gradient(135deg, #f1f5f9, #e2e8f0);
-    color: #64748b;
+    background: linear-gradient(135deg, var(--surface-primary), var(--surface-subtle));
+    color: var(--ink-secondary);
     font-size: 0.9rem;
 }
 
 .placeholder-icon {
-    color: #94a3b8;
+    color: var(--ink-muted);
     font-size: 2rem;
     line-height: 1;
+}
+
+.card-body {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.55rem;
+    padding: 1.25rem;
+}
+
+.badge {
+    display: inline-flex;
+    align-items: center;
+    min-height: 24px;
+    padding: 0.3rem 0.6rem;
+    border-radius: 9999px;
+    background: #eff2f8;
+    color: var(--brand-royal);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.card h3 {
+    margin: 0;
+    color: var(--ink-primary);
+    font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+    font-size: 1.125rem;
+    font-weight: 650;
+    line-height: 1.35;
+}
+
+.location {
+    margin: 0;
+    color: var(--ink-secondary);
+    font-size: 0.8125rem;
+}
+
+.price {
+    margin: 0.25rem 0 0;
+    color: var(--brand-navy);
+    font-size: 1.125rem;
+    font-weight: 700;
+}
+
+.details-btn {
+    display: inline-flex;
+    min-height: 42px;
+    align-items: center;
+    justify-content: center;
+    margin-top: 0.35rem;
+    padding: 0.65rem 0.9rem;
+    border-radius: 10px;
+    background: var(--brand-navy);
+    color: white;
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background 150ms ease;
+}
+
+.details-btn:hover {
+    background: var(--brand-navy-hover);
 }

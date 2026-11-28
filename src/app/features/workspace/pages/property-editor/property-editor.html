@@ -1,56 +1,222 @@
-<a routerLink="/workspace">← Back to Workspace</a>
-<h1>{{ id() ? 'Edit Property' : 'Create New Property' }}</h1>
+<div class="editor-page">
+    <a class="back-link" routerLink="/workspace">← Back to Workspace</a>
 
-<form [formGroup]="form" (ngSubmit)="onSave()"
-    style="display: grid; gap: 0.75rem; max-width: 500px;">
-    <label>Title <input formControlName="title"
-            placeholder="e.g. 3 Bedroom Apartment in Nyali" /></label>
-    <label>Location <input formControlName="location"
-            placeholder="e.g. Nyali, Mombasa" /></label>
-    <label>Price (KES) <input type="number" formControlName="price" /></label>
-
-    <label>
-        Property Type
-        <select formControlName="propertyTypeId">
-            <option value>Select type...</option>
-            @for (type of discovery.propertyTypes(); track type.id) {
-            <option [value]="type.id">{{ type.name }}</option>
-            }
-        </select>
-    </label>
-
-    <label>Description <textarea formControlName="description"
-            rows="4"></textarea></label>
-
-    <button type="submit" [disabled]="form.invalid || isSaving()">
-        {{ isSaving() ? 'Saving...' : (id() ? 'Save Changes' :
-        'Create & Continue to Photos') }}
-    </button>
-</form>
-
-<!-- Image Manager (Unlocks once property has an ID) -->
-@if (id()) {
-<hr style="margin: 2rem 0;" />
-<h2>Property Photos</h2>
-
-<input type="file" accept="image/*" (change)="onFileSelected($event)"
-    [disabled]="isUploading()" />
-@if (isUploading()) { <span>Uploading to cloud storage...</span> }
-
-<div style="display: flex; gap: 1rem; flex-wrap: wrap; margin-top: 1rem;">
-    @for (img of images(); track img.id; let i = $index) {
-    <div style="border: 1px solid #ccc; padding: 0.5rem; text-align: center;">
-        <img [src]="img.url" width="150" height="100"
-            style="object-fit: cover; display: block;" />
-        <div style="margin-top: 0.5rem;">
-            <button type="button" (click)="moveImage(i, -1)"
-                [disabled]="i === 0">←</button>
-            <button type="button" (click)="moveImage(i, 1)"
-                [disabled]="i === images().length - 1">→</button>
-            <button type="button"
-                (click)="onDeleteImage(img.id)">Delete</button>
+    <header class="editor-header">
+        <div>
+            <p class="eyebrow">Property workspace</p>
+            <h1>{{ id() ? 'Edit property' : 'Create a new property' }}</h1>
+            <p>{{ id() ? 'Update listing details and manage its photos.' :
+                'Add listing details, then continue to photo upload.' }}</p>
         </div>
+    </header>
+
+    <div class="editor-layout">
+        <section class="form-card">
+            <div class="card-heading">
+                <h2>Property details</h2>
+                <p>Fields marked with <span>*</span> are required.</p>
+            </div>
+
+            <form [formGroup]="form" (ngSubmit)="onSave()" novalidate>
+                <div class="form-grid">
+                    <div class="form-field field-full">
+                        <label for="property-type">Property type
+                            <span>*</span></label>
+                        <select id="property-type"
+                            formControlName="property_type_id">
+                            <option value>Select property type</option>
+                            @for (type of discovery.propertyTypes(); track
+                            type.id) {
+                            <option [value]="type.id">{{ type.name }}</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="form-field field-full">
+                        <label for="title">Title <span>*</span></label>
+                        <input id="title" formControlName="title"
+                            placeholder="Two-bedroom apartment in Kilimani" />
+                    </div>
+
+                    <div class="form-field field-full">
+                        <label for="description">Description
+                            <span>*</span></label>
+                        <textarea id="description" rows="5"
+                            formControlName="description"
+                            placeholder="Describe the property and its surroundings"></textarea>
+                    </div>
+
+                    <div class="form-field">
+                        <label for="purpose">Purpose <span>*</span></label>
+                        <select id="purpose" formControlName="purpose">
+                            <option value="RENT">For rent</option>
+                            <option value="SALE">For sale</option>
+                        </select>
+                    </div>
+
+                    <div class="form-field">
+                        <label for="availability">Availability
+                            <span>*</span></label>
+                        <select id="availability"
+                            formControlName="availability_status">
+                            <option value="AVAILABLE">Available</option>
+                            <option value="UNAVAILABLE">Unavailable</option>
+                        </select>
+                    </div>
+
+                    <div class="form-field">
+                        <label for="price">Price <span>*</span></label>
+                        <div class="currency-input">
+                            <span>KES</span>
+                            <input id="price" type="number" min="1"
+                                formControlName="price" placeholder="85000" />
+                        </div>
+                    </div>
+
+                    <div class="form-field">
+                        <label for="currency">Currency</label>
+                        <input id="currency" formControlName="currency"
+                            readonly />
+                    </div>
+
+                    <div class="form-field">
+                        <label for="county">County <span>*</span></label>
+                        <input id="county" formControlName="county"
+                            placeholder="Nairobi" />
+                    </div>
+
+                    <div class="form-field">
+                        <label for="town">Town <span>*</span></label>
+                        <input id="town" formControlName="town"
+                            placeholder="Kilimani" />
+                    </div>
+
+                    <div class="form-field">
+                        <label for="area">Area</label>
+                        <input id="area" formControlName="area"
+                            placeholder="Yaya area" />
+                    </div>
+
+                    <div class="form-field">
+                        <label for="address">Address</label>
+                        <input id="address" formControlName="address"
+                            placeholder="Near Yaya Centre" />
+                    </div>
+
+                    <div class="form-field">
+                        <label for="bedrooms">Bedrooms</label>
+                        <input id="bedrooms" type="number" min="0"
+                            formControlName="bedrooms" placeholder="2" />
+                    </div>
+
+                    <div class="form-field">
+                        <label for="bathrooms">Bathrooms</label>
+                        <input id="bathrooms" type="number" min="0"
+                            formControlName="bathrooms" placeholder="2" />
+                    </div>
+
+                    <div class="form-field">
+                        <label for="size">Size value</label>
+                        <input id="size" formControlName="size_value"
+                            placeholder="115.50" />
+                    </div>
+
+                    <div class="form-field">
+                        <label for="size-unit">Size unit</label>
+                        <select id="size-unit" formControlName="size_unit">
+                            <option value="sqm">sqm</option>
+                            <option value="sqft">sqft</option>
+                            <option value="acre">acre</option>
+                            <option value="hectare">hectare</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <a class="cancel-button" routerLink="/workspace">Cancel</a>
+                    <button class="primary-button" type="submit"
+                        [disabled]="form.invalid || isSaving()">
+                        {{ isSaving() ? 'Saving...' : (id() ? 'Save changes' :
+                        'Create & continue to photos') }}
+                    </button>
+                </div>
+            </form>
+        </section>
+
+        @if (id()) {
+        <section class="photo-card">
+            <div class="card-heading photo-heading">
+                <div>
+                    <h2>Property photos</h2>
+                    <p>{{ images().length }} {{ images().length === 1 ? 'photo'
+                        : 'photos' }} uploaded</p>
+                </div>
+                <label class="upload-button"
+                    [class.is-disabled]="isUploading()">
+                    <input type="file" accept="image/*" multiple
+                        (change)="onFileSelected($event)"
+                        [disabled]="isUploading()" />
+                    {{ isUploading() ? 'Uploading...' : '+ Add photos' }}
+                </label>
+            </div>
+
+            @if (selectedPreviews().length > 0) {
+            <button type="button" class="upload-selected-button"
+                [disabled]="isUploading()" (click)="uploadSelectedPhotos()">
+                {{ isUploading() ? 'Uploading...' : 'Upload ' + selectedPreviews().length + ' photo(s)' }}
+            </button>
+            }
+
+            @if (isUploading()) { <p class="upload-status">Uploading to cloud
+                storage…</p> }
+            @if (uploadSuccess()) {
+            <p class="upload-success" role="status">✓ {{ uploadSuccess() }}</p>
+            }
+            @if (uploadError()) {
+            <p class="upload-error" role="alert">{{ uploadError() }}</p>
+            }
+
+            @if (selectedPreviews().length > 0) {
+            <div class="photo-grid preview-grid">
+                @for (preview of selectedPreviews(); track preview.id) {
+                <article class="photo-item">
+                    <div class="photo-preview">
+                        <img [src]="preview.url" [alt]="preview.name" />
+                    </div>
+                    <div class="preview-status">Ready to upload</div>
+                </article>
+                }
+            </div>
+            }
+
+            @if (images().length > 0) {
+            <div class="photo-grid">
+                @for (img of images(); track img.id; let i = $index) {
+                <article class="photo-item">
+                    <div class="photo-preview">
+                        <img [src]="img.url"
+                            [alt]="'Property photo ' + (i + 1)" />
+                        @if (i === 0) { <span class="cover-badge">Cover</span> }
+                    </div>
+                    <div class="photo-actions">
+                        <button type="button" (click)="moveImage(i, -1)"
+                            [disabled]="i === 0">←</button>
+                        <button type="button" (click)="moveImage(i, 1)"
+                            [disabled]="i === images().length - 1">→</button>
+                        <button type="button" class="delete-button"
+                            (click)="onDeleteImage(img.id)">Delete</button>
+                    </div>
+                </article>
+                }
+            </div>
+            } @else {
+            <div class="photo-empty">
+                <span aria-hidden="true">⌂</span>
+                <h3>No photos yet</h3>
+                <p>Add clear photos to make this listing more attractive.</p>
+            </div>
+            }
+        </section>
+        }
     </div>
-    }
 </div>
-}

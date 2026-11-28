@@ -2,8 +2,7 @@
     <nav class="navbar" aria-label="Main navigation">
         <a class="brand" routerLink="/properties" (click)="closeMenu()"
             aria-label="Neokazi home">
-            <span class="brand-mark" aria-hidden="true">N</span>
-            <span>Neokazi</span>
+            <img class="brand-logo" src="/neokazi-logo.png" alt="Neokazi" />
         </a>
 
         <button
@@ -41,10 +40,41 @@
 
             <div class="nav-actions">
                 @if (auth.isAuthenticated()) {
-                <span class="user-greeting">Hi, {{ auth.currentUser()?.name
-                    }}</span>
-                <button class="button button-outline" type="button"
-                    (click)="logout()">Sign out</button>
+                <div class="profile-menu">
+                    <button class="profile-trigger" type="button"
+                        [attr.aria-expanded]="profileOpen()"
+                        aria-haspopup="menu" (click)="toggleProfile()">
+                        <span class="profile-avatar" aria-hidden="true">{{ initials() }}</span>
+                        <span class="profile-copy">
+                            <span class="profile-name">{{ displayName() }}</span>
+                            <span class="profile-role">{{ auth.userRole() }}</span>
+                        </span>
+                        <span class="profile-chevron" aria-hidden="true">⌄</span>
+                    </button>
+
+                    @if (profileOpen()) {
+                    <div class="profile-card" role="menu">
+                        <div class="profile-card-header">
+                            <span class="profile-avatar profile-avatar-large" aria-hidden="true">{{ initials() }}</span>
+                            <div>
+                                <strong>{{ displayName() }}</strong>
+                                <span>{{ auth.currentUser()?.email }}</span>
+                            </div>
+                        </div>
+                        <div class="profile-card-meta">
+                            <span>Account role</span>
+                            <strong>{{ auth.userRole() }}</strong>
+                        </div>
+                        @if (auth.userRole() === 'AGENT' || auth.userRole() === 'ADMIN') {
+                        <a routerLink="/workspace" role="menuitem" (click)="closeMenu()">My workspace</a>
+                        }
+                        @if (auth.userRole() === 'ADMIN') {
+                        <a routerLink="/admin/overview" role="menuitem" (click)="closeMenu()">Admin dashboard</a>
+                        }
+                        <button type="button" role="menuitem" (click)="logout()">Sign out</button>
+                    </div>
+                    }
+                </div>
                 } @else {
                 <a class="register-link" routerLink="/register"
                     (click)="closeMenu()">Create account</a>

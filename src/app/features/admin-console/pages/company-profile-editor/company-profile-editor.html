@@ -1,0 +1,207 @@
+<div class="max-w-4xl font-body text-ink-primary">
+
+    <!-- Header -->
+    <div
+        class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
+        <div>
+            <h1 class="font-heading text-h1 text-ink-primary">
+                Company Profile & Socials
+            </h1>
+            <p class="text-[14px] text-ink-secondary mt-1">
+                Manage your brand details, license number, and contact channels
+                displayed across the site and footer.
+            </p>
+        </div>
+
+        @if (saveSuccess()) {
+        <div
+            class="inline-flex items-center gap-2 px-4 py-2 rounded-sm bg-status-success/10 border border-status-success/30 text-status-success text-specs">
+            <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24"
+                stroke="currentColor" stroke-width="2.2">
+                <path stroke-linecap="round" stroke-linejoin="round"
+                    d="M5 13l4 4L19 7" />
+            </svg>
+            <span>Changes saved & live</span>
+        </div>
+        }
+    </div>
+
+    <!-- Error Alert -->
+    @if (errorMessage()) {
+    <div
+        class="mb-6 px-4 py-3 rounded-sm bg-brand-terracotta/10 border border-brand-terracotta/30 text-brand-terracotta text-[14px] font-medium">
+        {{ errorMessage() }}
+    </div>
+    }
+
+    @if (companyService.isLoading() && !companyService.profile()) {
+    <div
+        class="bg-surface-card rounded-lg border border-border-subtle p-12 text-center text-ink-secondary text-[14px]">
+        Loading company profile...
+    </div>
+    } @else {
+    <form [formGroup]="profileForm" (ngSubmit)="onSave()" class="space-y-6">
+
+        <div
+            class="bg-surface-card rounded-lg border border-border-subtle p-6 sm:p-8 shadow-card">
+            <h2 class="font-heading text-h2 text-brand-navy mb-6">
+                Brand Identity
+            </h2>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                <div>
+                    <label class="block text-specs text-ink-primary mb-1.5">
+                        Company Name
+                    </label>
+                    <input
+                        type="text"
+                        formControlName="companyName"
+                        placeholder="Neo Kazi Services"
+                        class="w-full px-3.5 py-2.5 text-[14px] bg-surface-card text-ink-primary placeholder-ink-muted border border-border-subtle rounded-sm focus:outline-none focus:border-brand-navy transition" />
+                </div>
+
+                <div>
+                    <label class="block text-specs text-ink-primary mb-1.5">
+                        Real Estate License Number
+                    </label>
+                    <input
+                        type="text"
+                        formControlName="licenceNumber"
+                        placeholder="e.g. A21WEDLD04"
+                        class="w-full px-3.5 py-2.5 text-[14px] bg-surface-card text-ink-primary placeholder-ink-muted border border-border-subtle rounded-sm focus:outline-none focus:border-brand-navy transition uppercase" />
+                </div>
+
+                <div class="sm:col-span-2">
+                    <label class="block text-specs text-ink-primary mb-1.5">
+                        Company Bio / Tagline
+                    </label>
+                    <textarea
+                        rows="3"
+                        formControlName="bio"
+                        placeholder="Your Real Estate Partner"
+                        class="w-full px-3.5 py-2.5 text-[14px] bg-surface-card text-ink-primary placeholder-ink-muted border border-border-subtle rounded-sm focus:outline-none focus:border-brand-navy transition"></textarea>
+                </div>
+
+                <div class="sm:col-span-2">
+                    <label class="block text-specs text-ink-primary mb-1.5">
+                        Logo Image URL <span
+                            class="text-ink-muted font-normal">(optional)</span>
+                    </label>
+                    <div class="flex items-center gap-4">
+                        <input
+                            type="url"
+                            formControlName="logoUrl"
+                            placeholder="https://example.com"
+                            class="flex-1 px-3.5 py-2.5 text-[14px] bg-surface-card text-ink-primary placeholder-ink-muted border border-border-subtle rounded-sm focus:outline-none focus:border-brand-navy transition" />
+                        @if (profileForm.get('logoUrl')?.value) {
+                        <img
+                            [src]="profileForm.get('logoUrl')?.value"
+                            alt="Logo preview"
+                            class="h-10 w-10 object-contain rounded-xs border border-border-subtle bg-surface-primary p-1" />
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Card 2: Social Media & Direct Contact Channels -->
+        <div
+            class="bg-surface-card rounded-lg border border-border-subtle p-6 sm:p-8 shadow-card">
+            <div
+                class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+                <div>
+                    <h2 class="font-heading text-h2 text-brand-navy">
+                        Social Handles & Direct Contacts
+                    </h2>
+                    <p class="text-specs text-ink-secondary mt-0.5">
+                        Phone, email, and WhatsApp appear under Direct
+                        Inquiries; social platforms appear under Follow Us.
+                    </p>
+                </div>
+
+                <button
+                    type="button"
+                    (click)="addSocialHandle()"
+                    class="inline-flex items-center gap-1.5 px-3.5 py-2 font-heading text-btn bg-surface-subtle hover:bg-border-subtle text-brand-navy rounded-sm transition cursor-pointer shrink-0">
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24"
+                        stroke="currentColor" stroke-width="2.2">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                            d="M12 4v16m8-8H4" />
+                    </svg>
+                    <span>Add Channel</span>
+                </button>
+            </div>
+
+            <div formArrayName="socialHandles" class="space-y-3">
+                @for (group of socialHandlesArray.controls; track $index; let i
+                = $index) {
+                <div
+                    [formGroupName]="i"
+                    class="grid grid-cols-1 md:grid-cols-12 gap-3 p-3.5 rounded-md bg-surface-primary border border-border-subtle items-center">
+                    <!-- Platform -->
+                    <div class="md:col-span-3">
+                        <select
+                            formControlName="platform"
+                            class="w-full px-3 py-2 text-specs bg-surface-card text-ink-primary border border-border-subtle rounded-sm focus:outline-none focus:border-brand-navy">
+                            @for (p of availablePlatforms; track p.value) {
+                            <option [value]="p.value">{{ p.label }}</option>
+                            }
+                        </select>
+                    </div>
+
+                    <!-- Display Handle / Number -->
+                    <div class="md:col-span-4">
+                        <input
+                            type="text"
+                            formControlName="handle"
+                            placeholder="@neokazi or 0715546179"
+                            class="w-full px-3 py-2 text-specs bg-surface-card text-ink-primary placeholder-ink-muted border border-border-subtle rounded-sm focus:outline-none focus:border-brand-navy" />
+                    </div>
+
+                    <!-- Destination URL -->
+                    <div class="md:col-span-4">
+                        <input
+                            type="text"
+                            formControlName="url"
+                            placeholder="https://..., tel:+254..., or mailto:..."
+                            class="w-full px-3 py-2 text-specs bg-surface-card text-ink-primary placeholder-ink-muted border border-border-subtle rounded-sm focus:outline-none focus:border-brand-navy" />
+                    </div>
+
+                    <!-- Remove -->
+                    <div class="md:col-span-1 flex justify-end">
+                        <button
+                            type="button"
+                            (click)="removeSocialHandle(i)"
+                            title="Remove channel"
+                            class="p-2 text-ink-muted hover:text-brand-terracotta hover:bg-brand-terracotta/10 rounded-xs transition cursor-pointer">
+                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24"
+                                stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+                } @empty {
+                <p class="text-specs text-ink-muted text-center py-6">
+                    No contact or social channels added yet. Click "Add Channel"
+                    above.
+                </p>
+                }
+            </div>
+        </div>
+
+        <!-- Submit Bar -->
+        <div class="flex items-center justify-end gap-3 pt-2">
+            <button
+                type="submit"
+                [disabled]="saving() || profileForm.invalid"
+                class="px-6 py-3 font-heading text-btn bg-brand-navy hover:bg-brand-navy-hover disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-sm shadow-card transition cursor-pointer">
+                {{ saving() ? 'Saving Changes...' : 'Save Company Profile' }}
+            </button>
+        </div>
+
+    </form>
+    }
+</div>

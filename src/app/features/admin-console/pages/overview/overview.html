@@ -1,0 +1,126 @@
+<section class="space-y-6">
+  <header class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+    <div>
+      <p class="mb-1 text-xs font-bold uppercase tracking-[0.12em] text-brand-terracotta">Administration</p>
+      <h1 class="font-heading text-h1 text-brand-navy">Platform overview</h1>
+      <p class="mt-1 text-sm text-ink-secondary">A snapshot of listings, users, and recent platform activity.</p>
+    </div>
+
+    <button
+      type="button"
+      (click)="loadOverview()"
+      class="h-10 self-start rounded-md border border-border-subtle bg-surface-card px-4 text-sm font-semibold text-brand-navy shadow-card transition hover:border-brand-navy sm:self-auto">
+      Refresh
+    </button>
+  </header>
+
+  @if (errorMessage()) {
+    <div class="rounded-lg border border-brand-terracotta/25 bg-brand-terracotta/10 px-4 py-3 text-sm font-semibold text-brand-terracotta" role="alert">
+      {{ errorMessage() }}
+    </div>
+  }
+
+  @if (isLoading()) {
+    <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      @for (item of [1, 2, 3, 4]; track item) {
+        <div class="h-36 animate-pulse rounded-lg border border-border-subtle bg-surface-subtle"></div>
+      }
+    </div>
+  } @else {
+    @if (admin.summary(); as stats) {
+      <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <article class="rounded-lg border border-border-subtle bg-surface-card p-5 shadow-card">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <p class="text-sm font-semibold text-ink-secondary">Total properties</p>
+              <p class="mt-3 font-heading text-3xl font-bold text-brand-navy">{{ stats.totalProperties }}</p>
+            </div>
+            <span class="grid h-10 w-10 place-items-center rounded-md bg-brand-navy/10 text-lg text-brand-navy" aria-hidden="true">⌂</span>
+          </div>
+          <p class="mt-4 text-xs text-ink-muted">All properties in the workspace</p>
+        </article>
+
+        <article class="rounded-lg border border-border-subtle bg-surface-card p-5 shadow-card">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <p class="text-sm font-semibold text-ink-secondary">Active listings</p>
+              <p class="mt-3 font-heading text-3xl font-bold text-status-success">{{ stats.activeListings }}</p>
+            </div>
+            <span class="grid h-10 w-10 place-items-center rounded-md bg-status-success/10 text-lg text-status-success" aria-hidden="true">✓</span>
+          </div>
+          <p class="mt-4 text-xs text-status-success">{{ activeRate() }}% of total properties</p>
+        </article>
+
+        <article class="rounded-lg border border-border-subtle bg-surface-card p-5 shadow-card">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <p class="text-sm font-semibold text-ink-secondary">Agents</p>
+              <p class="mt-3 font-heading text-3xl font-bold text-brand-royal">{{ stats.totalAgents }}</p>
+            </div>
+            <span class="grid h-10 w-10 place-items-center rounded-md bg-brand-royal/10 text-lg text-brand-royal" aria-hidden="true">◎</span>
+          </div>
+          <p class="mt-4 text-xs text-ink-muted">Registered agent accounts</p>
+        </article>
+
+        <article class="rounded-lg border border-border-subtle bg-surface-card p-5 shadow-card">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <p class="text-sm font-semibold text-ink-secondary">Archived</p>
+              <p class="mt-3 font-heading text-3xl font-bold text-brand-terracotta">{{ stats.archivedProperties }}</p>
+            </div>
+            <span class="grid h-10 w-10 place-items-center rounded-md bg-brand-terracotta/10 text-lg text-brand-terracotta" aria-hidden="true">◇</span>
+          </div>
+          <p class="mt-4 text-xs text-ink-muted">Removed from active listings</p>
+        </article>
+      </div>
+    } @else {
+      <div class="rounded-lg border border-border-subtle bg-surface-card px-5 py-10 text-center text-sm text-ink-secondary">
+        Platform metrics are unavailable.
+      </div>
+    }
+
+    <div class="grid gap-4 lg:grid-cols-[1.2fr_0.8fr]">
+      <section class="rounded-lg border border-border-subtle bg-surface-card shadow-card">
+        <div class="flex items-center justify-between border-b border-border-subtle px-5 py-4">
+          <div>
+            <h2 class="font-heading text-h2 text-brand-navy">Recent activity</h2>
+            <p class="mt-1 text-xs text-ink-muted">Latest administrative events</p>
+          </div>
+          <a routerLink="/admin/logs" class="text-sm font-semibold text-brand-royal hover:underline">View logs</a>
+        </div>
+
+        <div class="divide-y divide-border-subtle">
+          @for (log of admin.logs().slice(0, 6); track log.id) {
+            <div class="flex gap-3 px-5 py-4">
+              <span class="mt-1 h-2 w-2 shrink-0 rounded-full bg-brand-royal"></span>
+              <div class="min-w-0 flex-1">
+                <p class="text-sm font-semibold text-ink-primary">{{ log.action }}</p>
+                <p class="mt-1 text-xs text-ink-secondary">{{ log.actorName }}</p>
+              </div>
+              <time class="shrink-0 text-xs text-ink-muted">{{ formatLogTime(log.createdAt ?? log.created_at) }}</time>
+            </div>
+          } @empty {
+            <div class="px-5 py-10 text-center text-sm text-ink-secondary">No recent activity.</div>
+          }
+        </div>
+      </section>
+
+      <aside class="rounded-lg border border-border-subtle bg-surface-card p-5 shadow-card">
+        <h2 class="font-heading text-h2 text-brand-navy">Quick actions</h2>
+        <p class="mt-1 text-xs text-ink-muted">Common admin tasks</p>
+
+        <div class="mt-4 grid gap-3">
+          <a routerLink="/admin/users" class="flex min-h-14 items-center justify-between rounded-md border border-border-subtle bg-surface-primary px-4 text-sm font-semibold text-brand-navy transition hover:border-brand-royal">
+            <span>Manage users</span><span aria-hidden="true">→</span>
+          </a>
+          <a routerLink="/workspace/new" class="flex min-h-14 items-center justify-between rounded-md border border-border-subtle bg-surface-primary px-4 text-sm font-semibold text-brand-navy transition hover:border-brand-royal">
+            <span>Add a property</span><span aria-hidden="true">→</span>
+          </a>
+          <a routerLink="/admin/logs" class="flex min-h-14 items-center justify-between rounded-md border border-border-subtle bg-surface-primary px-4 text-sm font-semibold text-brand-navy transition hover:border-brand-royal">
+            <span>Review audit logs</span><span aria-hidden="true">→</span>
+          </a>
+        </div>
+      </aside>
+    </div>
+  }
+</section>

@@ -1,11 +1,185 @@
-<footer class="site-footer">
-    <div class="footer-content">
-        <a class="footer-brand" routerLink="/properties">Neokazi</a>
-        <p>Find a place to call home.</p>
-        <nav aria-label="Footer navigation">
-            <a routerLink="/properties">Explore properties</a>
-            <a routerLink="/login">Sign in</a>
-        </nav>
-        <small>© {{ year }} Neokazi. All rights reserved.</small>
+@let company = companyService.profile();
+
+<footer
+    class="bg-surface-primary text-ink-primary border-t border-border-subtle font-body">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+        <!-- Top Strip: Sleek Inline Property Alert Signup -->
+        <div
+            class="py-10 border-b border-border-subtle flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+            <div>
+                <h3 class="font-heading text-h2 text-ink-primary">
+                    Stay ahead of the market
+                </h3>
+                <p class="text-[14px] text-ink-secondary mt-1">
+                    Receive curated property listings and price updates directly
+                    in your inbox.
+                </p>
+            </div>
+
+            <div class="w-full lg:w-auto">
+                @if (subscribed) {
+                <div
+                    class="inline-flex items-center gap-2 px-4 py-2.5 text-[14px] font-medium bg-status-success/10 text-status-success rounded-sm">
+                    <svg class="w-4 h-4 shrink-0" fill="none"
+                        viewBox="0 0 24 24" stroke="currentColor"
+                        stroke-width="2.2">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                            d="M5 13l4 4L19 7" />
+                    </svg>
+                    <span>Subscribed to property alerts</span>
+                </div>
+                } @else {
+                <form [formGroup]="newsletterForm" (ngSubmit)="onSubscribe()"
+                    class="flex w-full sm:w-auto">
+                    <input
+                        type="email"
+                        formControlName="email"
+                        placeholder="Enter your email address"
+                        class="w-full sm:w-72 px-4 py-2.5 text-[14px] bg-surface-card text-ink-primary placeholder-ink-muted border border-border-subtle rounded-l-sm focus:outline-none focus:border-brand-navy transition" />
+                    <button
+                        type="submit"
+                        [disabled]="newsletterForm.invalid"
+                        class="px-5 py-2.5 font-heading text-btn bg-brand-navy hover:bg-brand-navy-hover disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-r-sm transition cursor-pointer shrink-0">
+                        Subscribe
+                    </button>
+                </form>
+                }
+            </div>
+        </div>
+
+        <!-- Main Grid -->
+        <div class="py-12 grid grid-cols-1 lg:grid-cols-12 gap-10">
+
+            <!-- Brand, Bio, Direct Contact & Social Handles -->
+            <div class="lg:col-span-5 space-y-6">
+                <div>
+                    <a routerLink="/" class="inline-flex items-center gap-2.5">
+                        @if (company?.logoUrl) {
+                        <img [src]="company!.logoUrl"
+                            [alt]="company!.companyName"
+                            class="h-8 w-auto object-contain" />
+                        }
+                        <span
+                            class="font-heading text-[22px] font-bold tracking-[-0.02em] text-brand-navy uppercase">
+                            {{ company?.companyName || 'Neo Kazi Services' }}
+                        </span>
+                    </a>
+
+                    <p
+                        class="mt-2.5 text-[14px] leading-[1.6] text-ink-secondary max-w-sm">
+                        {{ company?.bio || 'Your Real Estate Partner' }} —
+                        Modern property sales, rentals, and short stays.
+                    </p>
+
+                    @if (company?.licenceNumber) {
+                    <div
+                        class="mt-3 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xs bg-surface-subtle text-brand-navy text-badge uppercase">
+                        <span>LICENSE NO: {{ company!.licenceNumber }}</span>
+                    </div>
+                    }
+                </div>
+
+                <!-- Direct Inquiries (Phone, Email, WhatsApp) -->
+                @if (companyService.directContacts().length > 0) {
+                <div>
+                    <p class="text-badge uppercase text-ink-muted mb-2.5">
+                        Direct Inquiries
+                    </p>
+                    <div class="flex flex-wrap gap-2">
+                        @for (item of companyService.directContacts(); track
+                        item.platform) {
+                        <a
+                            [href]="item.url"
+                            [target]="item.platform.toLowerCase() === 'whatsapp' ? '_blank' : '_self'"
+                            [rel]="item.platform.toLowerCase() === 'whatsapp' ? 'noopener noreferrer' : ''"
+                            class="group inline-flex items-center gap-2 px-3 py-1.5 bg-surface-card border border-border-subtle rounded-sm text-specs text-ink-primary transition shadow-card"
+                            [ngClass]="{
+                    'hover:border-status-success hover:bg-status-success hover:text-white': item.platform.toLowerCase() === 'whatsapp',
+                    'hover:border-brand-navy hover:bg-brand-navy hover:text-white': item.platform.toLowerCase() !== 'whatsapp'
+                  }">
+                            <span
+                                class="transition"
+                                [ngClass]="item.platform.toLowerCase() === 'whatsapp' ? 'text-status-success group-hover:text-white' : 'text-brand-navy group-hover:text-white'"
+                                [innerHTML]="getIcon(item.platform)"></span>
+                            <span>{{ item.handle }}</span>
+                        </a>
+                        }
+                    </div>
+                </div>
+                }
+
+                <!-- Social Media Handles -->
+                @if (companyService.socialLinks().length > 0) {
+                <div>
+                    <p class="text-badge uppercase text-ink-muted mb-2.5">
+                        Follow Us
+                    </p>
+                    <div class="flex flex-wrap gap-2">
+                        @for (social of companyService.socialLinks(); track
+                        social.platform) {
+                        <a
+                            [href]="social.url"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            [attr.aria-label]="social.platform"
+                            class="group inline-flex items-center gap-2 px-3 py-1.5 bg-surface-card hover:bg-brand-navy border border-border-subtle hover:border-brand-navy rounded-pill text-specs text-ink-primary hover:text-white transition">
+                            <span
+                                class="text-brand-navy group-hover:text-white transition"
+                                [innerHTML]="getIcon(social.platform)"></span>
+                            <span>{{ social.handle }}</span>
+                        </a>
+                        }
+                    </div>
+                </div>
+                }
+            </div>
+
+            <!-- 3 Clean Navigation Columns -->
+            <div
+                class="lg:col-span-7 grid grid-cols-2 sm:grid-cols-3 gap-8 lg:pl-8">
+                @for (column of columns; track column.title) {
+                <div>
+                    <h4
+                        class="font-heading text-[13px] font-bold text-brand-navy uppercase tracking-[0.04em] mb-4">
+                        {{ column.title }}
+                    </h4>
+                    <ul class="space-y-3 text-[14px]">
+                        @for (link of column.links; track link.route) {
+                        <li>
+                            <a [routerLink]="link.route"
+                                class="inline-flex items-center gap-2 text-ink-secondary hover:text-brand-royal transition">
+                                <span>{{ link.label }}</span>
+                                @if (link.badge) {
+                                <span
+                                    class="px-1.5 py-0.5 text-badge uppercase bg-brand-terracotta text-white rounded-xs">
+                                    {{ link.badge }}
+                                </span>
+                                }
+                            </a>
+                        </li>
+                        }
+                    </ul>
+                </div>
+                }
+            </div>
+        </div>
+
+        <!-- Bottom Legal Bar -->
+        <div
+            class="py-6 border-t border-border-subtle flex flex-col sm:flex-row items-center justify-between gap-4 text-[13px] text-ink-muted">
+            <p>© {{ currentYear }} {{ company?.companyName ||
+                'Neo Kazi Services' }}. All rights reserved.</p>
+            <div class="flex items-center gap-6">
+                <a routerLink="/privacy"
+                    class="hover:text-brand-navy transition">Privacy Policy</a>
+                <a routerLink="/terms"
+                    class="hover:text-brand-navy transition">Terms of
+                    Service</a>
+                <a routerLink="/cookies"
+                    class="hover:text-brand-navy transition">Cookie Policy</a>
+            </div>
+        </div>
+
     </div>
 </footer>

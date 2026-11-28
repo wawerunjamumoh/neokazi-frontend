@@ -2,10 +2,11 @@ import { Component, inject, OnInit, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { DiscoveryService } from '../../services/discovery';
 import { PublicPropertyCard } from '../../components/public-property-card/public-property-card';
+import { NgOptimizedImage } from '@angular/common';
 
 @Component({
   selector: 'app-landing',
-  imports: [RouterLink, PublicPropertyCard],
+  imports: [RouterLink, PublicPropertyCard, NgOptimizedImage],
   templateUrl: './landing.html',
   styleUrl: './landing.css'
 })

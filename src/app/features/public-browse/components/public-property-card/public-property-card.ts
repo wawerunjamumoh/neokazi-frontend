@@ -1,7 +1,7 @@
-import { Component, input, signal } from '@angular/core';
+import { Component, computed, input, signal } from '@angular/core';
 import { CurrencyPipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
-import { PublicProperty } from '../../../../core/models/property.model';
+import { formatPropertyLocation, PublicProperty } from '../../../../core/models/property.model';
 
 @Component({
   selector: 'app-public-property-card',
@@ -11,6 +11,7 @@ import { PublicProperty } from '../../../../core/models/property.model';
 })
 export class PublicPropertyCard {
   property = input.required<PublicProperty>();
+  displayLocation = computed(() => formatPropertyLocation(this.property()));
   readonly imageLoadFailed = signal(false);
 
   coverImage() {
@@ -24,3 +25,4 @@ export class PublicPropertyCard {
     this.imageLoadFailed.set(true);
   }
 }
+

@@ -1,0 +1,53 @@
+@let company = companyService.profile();
+
+<section class="bg-surface-primary text-ink-primary font-body py-14 sm:py-20">
+    <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div
+            class="bg-surface-card border border-border-subtle rounded-lg p-6 sm:p-10 shadow-card space-y-6">
+            <div class="border-b border-border-subtle pb-6">
+                <span class="text-badge uppercase text-brand-royal">Legal
+                    Documentation</span>
+                <h1 class="font-heading text-h1 text-ink-primary mt-1">Privacy
+                    Policy</h1>
+                <p class="text-specs text-ink-muted mt-1">Last updated: {{
+                    lastUpdated }}</p>
+            </div>
+
+            <div class="space-y-5 text-body-default text-ink-secondary">
+                <div>
+                    <h2 class="font-heading text-h2 text-ink-primary mb-2">1.
+                        Information We Collect</h2>
+                    <p>
+                        {{ company?.companyName || 'Neo Kazi Services' }}
+                        collects information you voluntarily provide when
+                        browsing properties, subscribing to listing alerts,
+                        creating an account, or submitting viewing inquiries
+                        (including your name, email address, and phone number).
+                    </p>
+                </div>
+
+                <div>
+                    <h2 class="font-heading text-h2 text-ink-primary mb-2">2.
+                        How We Use Your Information</h2>
+                    <p>
+                        We use your contact details strictly to coordinate
+                        property viewings, respond to inquiries, send requested
+                        property alerts, and maintain platform security. We do
+                        not sell your personal information to third parties.
+                    </p>
+                </div>
+
+                <div>
+                    <h2 class="font-heading text-h2 text-ink-primary mb-2">3.
+                        Data Protection & Your Rights</h2>
+                    <p>
+                        We implement industry-standard technical safeguards to
+                        protect your personal data. You may request access to,
+                        correction of, or deletion of your personal records at
+                        any time by contacting us through our official channels.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

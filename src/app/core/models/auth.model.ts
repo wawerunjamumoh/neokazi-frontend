@@ -32,3 +32,16 @@ export interface AuthResponse {
     };
     user?: User;
 }
+
+export interface DashboardSummary {
+    properties: {
+        total: number;
+        published: number;
+        draft: number;
+        archived: number;
+    };
+    agents: {
+        total: number;
+        active: number;
+    };
+}

@@ -1,1 +1,126 @@
-<p>users-manage works!</p>
+<section class="space-y-6">
+  <header class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+    <div>
+      <p class="mb-1 text-xs font-bold uppercase tracking-[0.12em] text-brand-terracotta">Administration</p>
+      <h1 class="font-heading text-h1 text-brand-navy">Agents &amp; users</h1>
+      <p class="mt-1 text-sm text-ink-secondary">Manage account roles and access status.</p>
+    </div>
+
+    <div class="grid grid-cols-2 gap-3">
+      <div class="min-w-28 rounded-lg border border-border-subtle bg-surface-card px-4 py-3 shadow-card">
+        <p class="text-xs text-ink-muted">Total users</p>
+        <p class="mt-1 text-h2 text-brand-navy">{{ admin.users().length }}</p>
+      </div>
+      <div class="min-w-28 rounded-lg border border-border-subtle bg-surface-card px-4 py-3 shadow-card">
+        <p class="text-xs text-ink-muted">Active</p>
+        <p class="mt-1 text-h2 text-status-success">{{ activeCount() }}</p>
+      </div>
+    </div>
+  </header>
+
+  @if (successMessage()) {
+    <div class="rounded-lg border border-status-success/25 bg-status-success/10 px-4 py-3 text-sm font-semibold text-status-success" role="status">
+      {{ successMessage() }}
+    </div>
+  }
+
+  @if (errorMessage()) {
+    <div class="rounded-lg border border-brand-terracotta/25 bg-brand-terracotta/10 px-4 py-3 text-sm font-semibold text-brand-terracotta" role="alert">
+      {{ errorMessage() }}
+    </div>
+  }
+
+  <div class="rounded-lg border border-border-subtle bg-surface-card p-3 shadow-card sm:p-4">
+    <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+      <label class="relative block w-full lg:max-w-md">
+        <span class="sr-only">Search users</span>
+        <input
+          type="search"
+          [value]="searchQuery()"
+          (input)="searchQuery.set($any($event.target).value)"
+          placeholder="Search name or email..."
+          class="h-11 w-full rounded-md border border-border-subtle bg-surface-primary px-4 text-body-default text-ink-primary placeholder:text-ink-muted focus:border-brand-royal focus:outline-none" />
+      </label>
+
+      <select
+        [value]="roleFilter()"
+        (change)="roleFilter.set($any($event.target).value)"
+        class="h-11 rounded-md border border-border-subtle bg-surface-primary px-3 text-sm font-semibold text-ink-primary focus:border-brand-royal focus:outline-none">
+        <option value="ALL">All roles</option>
+        <option value="ADMIN">Administrators</option>
+        <option value="AGENT">Agents</option>
+      </select>
+    </div>
+
+    @if (isLoading()) {
+      <div class="py-12 text-center text-sm text-ink-secondary">Loading users...</div>
+    } @else {
+      <div class="mt-4 overflow-x-auto">
+        <table class="w-full min-w-[720px] border-collapse text-left">
+          <thead>
+            <tr class="border-b border-border-subtle text-xs font-bold uppercase tracking-wider text-ink-muted">
+              <th class="px-3 py-3">User</th>
+              <th class="px-3 py-3">Role</th>
+              <th class="px-3 py-3">Status</th>
+              <th class="px-3 py-3 text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (user of filteredUsers(); track user.id) {
+              <tr class="border-b border-border-subtle last:border-0 hover:bg-surface-primary/70">
+                <td class="px-3 py-4">
+                  <div class="flex items-center gap-3">
+                    <div class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-brand-navy text-sm font-bold text-white">
+                      {{ initials(user.name) }}
+                    </div>
+                    <div class="min-w-0">
+                      <p class="truncate font-semibold text-ink-primary">{{ user.name }}</p>
+                      <p class="truncate text-sm text-ink-secondary">{{ user.email }}</p>
+                    </div>
+                  </div>
+                </td>
+                <td class="px-3 py-4">
+                  <select
+                    [value]="user.role"
+                    [disabled]="actionUserId() === user.id"
+                    (change)="changeRole(user, $event)"
+                    class="h-10 rounded-md border border-border-subtle bg-surface-card px-3 text-sm font-semibold text-ink-primary disabled:opacity-60">
+                    <option value="AGENT">Agent</option>
+                    <option value="ADMIN">Administrator</option>
+                  </select>
+                </td>
+                <td class="px-3 py-4">
+                  @if (user.isActive !== false) {
+                    <span class="inline-flex rounded-pill bg-status-success/10 px-3 py-1.5 text-xs font-bold text-status-success">Active</span>
+                  } @else {
+                    <span class="inline-flex rounded-pill bg-brand-terracotta/10 px-3 py-1.5 text-xs font-bold text-brand-terracotta">Deactivated</span>
+                  }
+                </td>
+                <td class="px-3 py-4 text-right">
+                  @if (user.isActive !== false) {
+                    <button
+                      type="button"
+                      [disabled]="actionUserId() === user.id"
+                      (click)="deactivateUser(user)"
+                      class="h-10 rounded-md border border-brand-terracotta/30 px-3 text-sm font-semibold text-brand-terracotta transition hover:bg-brand-terracotta hover:text-white disabled:opacity-50">
+                      {{ actionUserId() === user.id ? 'Processing...' : 'Deactivate' }}
+                    </button>
+                  } @else {
+                    <span class="text-xs font-semibold text-ink-muted">No action</span>
+                  }
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="4" class="px-3 py-14 text-center">
+                  <p class="font-semibold text-ink-primary">No users found</p>
+                  <p class="mt-1 text-sm text-ink-secondary">Try changing the search or role filter.</p>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </div>
+</section>

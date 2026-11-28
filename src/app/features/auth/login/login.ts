@@ -7,45 +7,8 @@ import { AuthService } from '../../../core/auth/auth.service';
   selector: 'app-login',
   standalone: true,
   imports: [ReactiveFormsModule, RouterLink],
-  template: `
-    <div class="login-container">
-      <h2>Staff & Agent Portal</h2>
-
-      @if (registrationComplete()) {
-        <div class="success-banner" role="status">Account created successfully. You can now sign in.</div>
-      }
-
-      @if (errorMessage()) {
-        <div class="error-banner">{{ errorMessage() }}</div>
-      }
-
-      <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
-        <div>
-          <label for="identifier">Email or phone</label>
-          <input id="identifier" type="text" formControlName="identifier"
-            autocomplete="username" placeholder="agent@example.com or +254700123456" />
-        </div>
-
-        <div>
-          <label for="password">Password</label>
-          <input id="password" type="password" formControlName="password" />
-        </div>
-
-        <button type="submit" [disabled]="loginForm.invalid || isLoading()">
-          {{ isLoading() ? 'Signing in...' : 'Sign In' }}
-        </button>
-      </form>
-      <p>New to Neokazi? <a routerLink="/register">Create an account</a></p>
-    </div>
-  `,
-  styles: [`
-    .login-container { max-width: 380px; margin: 4rem auto; font-family: sans-serif; }
-    form { display: flex; flex-direction: column; gap: 1rem; }
-    input { width: 100%; padding: 0.5rem; margin-top: 0.25rem; box-sizing: border-box; }
-    button { padding: 0.75rem; cursor: pointer; }
-    .error-banner { background: #fee2e2; color: #b91c1c; padding: 0.75rem; margin-bottom: 1rem; }
-    .success-banner { background: #dcfce7; color: #166534; padding: 0.75rem; margin-bottom: 1rem; }
-  `]
+  templateUrl: './login.html',
+  styleUrl: './login.css'
 })
 export class LoginComponent {
   private fb = inject(FormBuilder);
