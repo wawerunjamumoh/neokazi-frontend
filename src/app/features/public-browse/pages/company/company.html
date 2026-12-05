@@ -1,0 +1,131 @@
+@let company = companyService.profile();
+
+<section class="bg-surface-primary text-ink-primary font-body py-14 sm:py-20">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+
+        @if (companyService.isLoading() && !company) {
+        <p class="text-body-default text-ink-secondary">Loading company
+            profile...</p>
+        } @else {
+        <div
+            class="bg-surface-card border border-border-subtle rounded-lg shadow-card overflow-hidden">
+
+            <!-- Brand Header -->
+            <div
+                class="bg-brand-navy px-6 sm:px-10 py-10 flex flex-col sm:flex-row sm:items-center gap-6">
+                @if (company?.logoUrl) {
+                <img [src]="company!.logoUrl" [alt]="company!.companyName"
+                    class="h-20 w-20 sm:h-24 sm:w-24 shrink-0 object-contain rounded-md bg-white p-2" />
+                } @else {
+                <div
+                    class="h-20 w-20 sm:h-24 sm:w-24 shrink-0 flex items-center justify-center rounded-md bg-brand-royal font-heading text-[28px] font-bold text-white">
+                    {{ (company?.companyName || 'Neo Kazi Services').slice(0, 2).toUpperCase() }}
+                </div>
+                }
+                <div class="min-w-0">
+                    <p class="text-badge uppercase text-white/60 mb-1">Company
+                        Profile</p>
+                    <h1 class="font-heading text-h1 text-white">
+                        {{ company?.companyName || 'Neo Kazi Services' }}
+                    </h1>
+                    <p class="mt-2 text-[15px] text-white/80 max-w-xl">
+                        {{ company?.bio || 'Your Real Estate Partner' }}
+                    </p>
+                    <div class="mt-4 flex flex-wrap gap-2">
+                        @if (company?.licenceNumber) {
+                        <div
+                            class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xs bg-white/10 text-white text-specs">
+                            <svg class="w-4 h-4 shrink-0" fill="none"
+                                viewBox="0 0 24 24" stroke="currentColor"
+                                stroke-width="2.2" aria-hidden="true">
+                                <path stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                            <span>Licensed Agency • License No:
+                                <strong>{{ company!.licenceNumber }}</strong></span>
+                        </div>
+                        }
+                        @if (company?.physicalAddress) {
+                        <div
+                            class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xs bg-white/10 text-white text-specs">
+                            <svg class="w-4 h-4 shrink-0" fill="none"
+                                viewBox="0 0 24 24" stroke="currentColor"
+                                stroke-width="2.2" aria-hidden="true">
+                                <path stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                                <path stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                            </svg>
+                            <span>{{ company!.physicalAddress }}</span>
+                        </div>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <div class="px-6 sm:px-10 py-8 space-y-8">
+
+                <!-- Direct contact channels -->
+                @if (companyService.directContacts().length) {
+                <div>
+                    <h2 class="font-heading text-h2 text-brand-navy mb-3">
+                        Talk to us directly
+                    </h2>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        @for (item of companyService.directContacts(); track
+                        $index) {
+                        <a [href]="item.url"
+                            [target]="item.platform.toLowerCase() === 'whatsapp' ? '_blank' : '_self'"
+                            [rel]="item.platform.toLowerCase() === 'whatsapp' ? 'noopener noreferrer' : ''"
+                            class="flex items-center justify-between gap-3 px-4 py-3 rounded-sm bg-surface-primary border border-border-subtle hover:border-brand-navy transition">
+                            <span
+                                class="text-badge uppercase text-ink-muted">{{ item.platform }}</span>
+                            <span
+                                class="text-specs font-semibold text-ink-primary truncate">{{ item.handle }}</span>
+                        </a>
+                        }
+                    </div>
+                </div>
+                }
+
+                <!-- Social profiles -->
+                @if (companyService.socialLinks().length) {
+                <div>
+                    <h2 class="font-heading text-h2 text-brand-navy mb-3">
+                        Follow our work
+                    </h2>
+                    <div class="flex flex-wrap gap-2">
+                        @for (social of companyService.socialLinks(); track $index)
+                        {
+                        <a [href]="social.url" target="_blank"
+                            rel="noopener noreferrer"
+                            class="inline-flex items-center gap-2 px-3.5 py-2 rounded-pill bg-surface-primary border border-border-subtle hover:bg-brand-navy hover:text-white transition">
+                            <span class="text-specs font-semibold">{{ social.handle }}</span>
+                            <span
+                                class="text-badge uppercase opacity-60">{{ social.platform }}</span>
+                        </a>
+                        }
+                    </div>
+                </div>
+                }
+
+                <!-- CTA -->
+                <div
+                    class="pt-2 flex flex-wrap gap-3 border-t border-border-subtle">
+                    <a routerLink="/properties"
+                        class="px-5 py-3 bg-brand-navy hover:bg-brand-navy-hover text-white font-heading text-btn rounded-sm transition">
+                        Browse properties
+                    </a>
+                    <a routerLink="/contact"
+                        class="px-5 py-3 bg-surface-subtle hover:bg-border-subtle text-brand-navy font-heading text-btn rounded-sm transition">
+                        Contact the team
+                    </a>
+                </div>
+            </div>
+        </div>
+        }
+    </div>
+</section>

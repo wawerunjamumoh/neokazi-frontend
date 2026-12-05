@@ -27,6 +27,11 @@ export const routes: Routes = [
         title: 'About Us — Neo Kazi Services',
     },
     {
+        path: 'company',
+        loadComponent: () => import('./features/public-browse/pages/company/company').then(m => m.CompanyProfilePage),
+        title: 'Company Profile — Neo Kazi Services',
+    },
+    {
         path: 'contact',
         loadComponent: () => import('./features/public-browse/pages/contact-us/contact-us').then(m => m.ContactUs),
         title: 'Contact Us — Neo Kazi Services',

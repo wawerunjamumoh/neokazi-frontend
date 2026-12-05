@@ -1,5 +1,6 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { HttpErrorResponse } from '@angular/common/http';
 import {
   FormArray,
   FormBuilder,
@@ -22,7 +23,11 @@ export class CompanyProfileEditor implements OnInit {
 
   saving = signal(false);
   saveSuccess = signal(false);
+  created = signal(false);
   errorMessage = signal<string | null>(null);
+
+  /** No profile loaded yet means the admin is setting the company up for the first time. */
+  isCreating = computed(() => !this.companyService.profile());
 
   availablePlatforms = [
     { value: 'instagram', label: 'Instagram' },
@@ -40,6 +45,7 @@ export class CompanyProfileEditor implements OnInit {
     companyName: ['', [Validators.required, Validators.maxLength(100)]],
     bio: ['', [Validators.required, Validators.maxLength(300)]],
     licenceNumber: ['', [Validators.required]],
+    physicalAddress: ['', [Validators.maxLength(200)]],
     logoUrl: [''],
     socialHandles: this.fb.array<FormGroup>([]),
   });
@@ -64,6 +70,7 @@ export class CompanyProfileEditor implements OnInit {
       companyName: profile.companyName ?? '',
       bio: profile.bio ?? '',
       licenceNumber: profile.licenceNumber ?? '',
+      physicalAddress: profile.physicalAddress ?? '',
       logoUrl: profile.logoUrl ?? '',
     });
 
@@ -101,6 +108,39 @@ export class CompanyProfileEditor implements OnInit {
     this.profileForm.markAsDirty();
   }
 
+  /** Surfaces the backend's own message so a validation/auth failure is actionable. */
+  private describeSaveError(err: unknown, existing: CompanyProfile | null): string {
+    const fallback = existing
+      ? 'Could not save changes.'
+      : 'Could not create the company profile.';
+
+    if (!(err instanceof HttpErrorResponse)) {
+      return `${fallback} Please check your connection and try again.`;
+    }
+
+    if (err.status === 0) {
+      return `${fallback} The server could not be reached — check your connection and try again.`;
+    }
+
+    const body = err.error as { message?: unknown } | string | null;
+    let backendMessage = '';
+
+    if (typeof body === 'string') {
+      backendMessage = body;
+    } else if (body) {
+      const message = body.message;
+      if (Array.isArray(message)) {
+        backendMessage = message.join(', ');
+      } else if (typeof message === 'string') {
+        backendMessage = message;
+      }
+    }
+
+    return backendMessage
+      ? `${fallback} (HTTP ${err.status}) ${backendMessage}`
+      : `${fallback} (HTTP ${err.status}) Please try again.`;
+  }
+
   onSave(): void {
     if (this.profileForm.invalid) {
       this.profileForm.markAllAsTouched();
@@ -112,26 +152,36 @@ export class CompanyProfileEditor implements OnInit {
     this.errorMessage.set(null);
 
     const raw = this.profileForm.getRawValue();
+    const existing = this.companyService.profile();
+    // The API owns the profile id (it is always 1) and rejects unknown fields,
+    // so never send `id` back — the PATCH/POST route identifies the record.
     const payload: Partial<CompanyProfile> = {
-      id: this.companyService.profile()?.id,
       companyName: raw.companyName!,
       bio: raw.bio!,
       licenceNumber: raw.licenceNumber!,
+      physicalAddress: raw.physicalAddress?.trim() ? raw.physicalAddress.trim() : null,
       logoUrl: raw.logoUrl?.trim() ? raw.logoUrl.trim() : null,
       socialHandles: (raw.socialHandles as SocialHandle[]) ?? [],
     };
 
-    this.companyService.updateProfile(payload).subscribe({
+    const request = existing
+      ? this.companyService.updateProfile(payload)
+      : this.companyService.createProfile(payload);
+
+    request.subscribe({
       next: (saved) => {
         this.saving.set(false);
+        this.created.set(!existing);
         this.saveSuccess.set(true);
-        this.populateForm(saved);
+        if (saved) {
+          this.populateForm(saved);
+        }
         setTimeout(() => this.saveSuccess.set(false), 4000);
       },
       error: (err) => {
-        console.error('Failed to update profile', err);
+        console.error('Failed to save profile', err);
         this.saving.set(false);
-        this.errorMessage.set('Could not save changes. Please check your connection and try again.');
+        this.errorMessage.set(this.describeSaveError(err, existing));
       },
     });
   }

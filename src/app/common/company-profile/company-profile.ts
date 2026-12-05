@@ -1,6 +1,6 @@
 import { Injectable, inject, signal, computed } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable, tap, catchError, of } from 'rxjs';
+import { Observable, tap, catchError, of, switchMap } from 'rxjs';
 import { CompanyProfile } from '../../core/models/company-profile.model';
 import { environment } from '../../../environments/environment';
 
@@ -57,12 +57,35 @@ export class CompanyProfileService {
     );
   }
 
-  /**
-   * Used in your Admin Dashboard: updates backend & refreshes Footer immediately
-   */
-  updateProfile(updated: Partial<CompanyProfile>): Observable<CompanyProfile> {
-    return this.http.put<CompanyProfile>(this.apiUrl, updated).pipe(
-      tap((saved) => this.profileState.set(saved))
+  /** Creates the company profile when none exists yet (first-time admin setup). */
+  createProfile(created: Partial<CompanyProfile>): Observable<CompanyProfile | null> {
+    return this.http.post<unknown>(this.apiUrl, created).pipe(
+      switchMap((response) => this.applySaveResponse(response))
     );
+  }
+
+  /**
+   * Used in your Admin Dashboard: updates backend & refreshes Footer immediately.
+   * The API exposes PATCH (PUT is not a registered route).
+   */
+  updateProfile(updated: Partial<CompanyProfile>): Observable<CompanyProfile | null> {
+    return this.http.patch<unknown>(this.apiUrl, updated).pipe(
+      switchMap((response) => this.applySaveResponse(response))
+    );
+  }
+
+  /**
+   * The save endpoints may answer with the saved profile, a bare message, or
+   * nothing at all, so fall back to re-reading the profile when the body does
+   * not look like a profile.
+   */
+  private applySaveResponse(response: unknown): Observable<CompanyProfile | null> {
+    if (response && typeof response === 'object' && 'companyName' in response) {
+      const saved = response as CompanyProfile;
+      this.profileState.set(saved);
+      return of(saved);
+    }
+
+    return this.loadProfile(true);
   }
 }

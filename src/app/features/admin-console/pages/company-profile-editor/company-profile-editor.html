@@ -5,11 +5,12 @@
         class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
         <div>
             <h1 class="font-heading text-h1 text-ink-primary">
-                Company Profile & Socials
+                {{ isCreating() ? 'Create Company Profile' : 'Company Profile & Socials' }}
             </h1>
             <p class="text-[14px] text-ink-secondary mt-1">
-                Manage your brand details, license number, and contact channels
-                displayed across the site and footer.
+                {{ isCreating()
+                    ? 'Set up your brand details, license number, and contact channels for the public site.'
+                    : 'Manage your brand details, license number, and contact channels displayed across the site and footer.' }}
             </p>
         </div>
 
@@ -21,7 +22,7 @@
                 <path stroke-linecap="round" stroke-linejoin="round"
                     d="M5 13l4 4L19 7" />
             </svg>
-            <span>Changes saved & live</span>
+            <span>{{ created() ? 'Company profile created & live' : 'Changes saved & live' }}</span>
         </div>
         }
     </div>
@@ -83,6 +84,23 @@
                         formControlName="bio"
                         placeholder="Your Real Estate Partner"
                         class="w-full px-3.5 py-2.5 text-[14px] bg-surface-card text-ink-primary placeholder-ink-muted border border-border-subtle rounded-sm focus:outline-none focus:border-brand-navy transition"></textarea>
+                </div>
+
+                <div class="sm:col-span-2">
+                    <label for="physicalAddress" class="block text-specs text-ink-primary mb-1.5">
+                        Physical Address <span
+                            class="text-ink-muted font-normal">(optional)</span>
+                    </label>
+                    <input
+                        id="physicalAddress"
+                        type="text"
+                        formControlName="physicalAddress"
+                        placeholder="e.g. Nyali Business Centre, 2nd Floor, Mombasa"
+                        class="w-full px-3.5 py-2.5 text-[14px] bg-surface-card text-ink-primary placeholder-ink-muted border border-border-subtle rounded-sm focus:outline-none focus:border-brand-navy transition" />
+                    <p class="mt-1 text-[12px] text-ink-muted">
+                        Shown on the public company profile so clients can find
+                        your office.
+                    </p>
                 </div>
 
                 <div class="sm:col-span-2">
@@ -202,7 +220,9 @@
                 type="submit"
                 [disabled]="saving() || profileForm.invalid"
                 class="px-6 py-3 font-heading text-btn bg-brand-navy hover:bg-brand-navy-hover disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-sm shadow-card transition cursor-pointer">
-                {{ saving() ? 'Saving Changes...' : 'Save Company Profile' }}
+                {{ saving()
+                    ? 'Saving...'
+                    : isCreating() ? 'Create Company Profile' : 'Save Company Profile' }}
             </button>
         </div>
 

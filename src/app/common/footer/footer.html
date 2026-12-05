@@ -54,7 +54,9 @@
             <!-- Brand, Bio, Direct Contact & Social Handles -->
             <div class="lg:col-span-5 space-y-6">
                 <div>
-                    <a routerLink="/" class="inline-flex items-center gap-2.5">
+                    <a routerLink="/company"
+                        aria-label="View the company profile"
+                        class="inline-flex items-center gap-2.5">
                         @if (company?.logoUrl) {
                         <img [src]="company!.logoUrl"
                             [alt]="company!.companyName"

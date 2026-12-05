@@ -8,12 +8,39 @@
     box-shadow: 0 4px 20px rgb(30 32 34 / 6%);
 }
 
-:host>a {
+.back-link {
     display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
     margin: 1.5rem max(calc((100% - 980px) / 2), 1.25rem) 0;
-    color: var(--brand-royal);
-    font-weight: 600;
+    padding: 0.55rem 1rem 0.55rem 0.85rem;
+    border: 1px solid var(--border-subtle);
+    border-radius: 999px;
+    background: var(--surface-card);
+    color: var(--brand-navy);
+    font-size: 0.8125rem;
+    font-weight: 650;
     text-decoration: none;
+    box-shadow: 0 1px 2px rgb(30 32 34 / 5%);
+    transition: background-color 150ms ease, border-color 150ms ease,
+        color 150ms ease, transform 150ms ease;
+}
+
+.back-link svg {
+    width: 16px;
+    height: 16px;
+}
+
+.back-link:hover {
+    border-color: var(--brand-navy);
+    background: var(--brand-navy);
+    color: #fff;
+    transform: translateX(-2px);
+}
+
+.back-link:focus-visible {
+    outline: 3px solid var(--brand-royal);
+    outline-offset: 2px;
 }
 
 .detail-view h1 {
@@ -33,20 +60,146 @@
     font-size: 1.5rem;
 }
 
-.gallery {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
-    gap: 0.75rem;
+.carousel {
     margin: 1.5rem 0;
+    outline: none;
 }
 
-.gallery img {
-    width: 100%;
-    height: clamp(220px, 38vw, 420px);
+.carousel:focus-visible .carousel-frame {
+    outline: 3px solid var(--brand-royal);
+    outline-offset: 3px;
+}
+
+.carousel-frame {
+    position: relative;
+    overflow: hidden;
     border-radius: 12px;
     background: var(--surface-subtle);
-    object-fit: cover;
+}
+
+/* The detail view is ~980px wide, so the frame never upscales a normal photo
+   past its natural size and stays sharp on high-density screens. */
+.carousel-image {
+    display: block;
+    width: 100%;
+    max-height: min(70vh, 620px);
+    aspect-ratio: 16 / 10;
+    object-fit: contain;
     object-position: center;
+    background: #0f172a;
+}
+
+.carousel-nav {
+    position: absolute;
+    top: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: rgb(15 23 42 / 55%);
+    color: #fff;
+    cursor: pointer;
+    transform: translateY(-50%);
+    transition: background-color 150ms ease;
+}
+
+.carousel-nav:hover {
+    background: rgb(15 23 42 / 80%);
+}
+
+.carousel-nav:focus-visible {
+    outline: 3px solid var(--brand-royal);
+    outline-offset: 2px;
+}
+
+.carousel-nav svg {
+    width: 22px;
+    height: 22px;
+}
+
+.carousel-nav-prev {
+    left: 0.75rem;
+}
+
+.carousel-nav-next {
+    right: 0.75rem;
+}
+
+.carousel-counter {
+    position: absolute;
+    right: 0.75rem;
+    bottom: 0.75rem;
+    margin: 0;
+    padding: 0.3rem 0.65rem;
+    border-radius: 999px;
+    background: rgb(15 23 42 / 62%);
+    color: #fff;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+}
+
+.carousel-thumbs {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 0.65rem;
+    padding-bottom: 0.25rem;
+    overflow-x: auto;
+    scrollbar-width: thin;
+}
+
+.carousel-thumb {
+    flex: 0 0 96px;
+    height: 68px;
+    padding: 0;
+    overflow: hidden;
+    border: 2px solid transparent;
+    border-radius: 8px;
+    background: var(--surface-subtle);
+    cursor: pointer;
+    opacity: 0.65;
+    transition: opacity 150ms ease, border-color 150ms ease;
+}
+
+.carousel-thumb img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.carousel-thumb:hover,
+.carousel-thumb.is-active {
+    opacity: 1;
+}
+
+.carousel-thumb.is-active {
+    border-color: var(--brand-navy);
+}
+
+.carousel-thumb:focus-visible {
+    outline: 3px solid var(--brand-royal);
+    outline-offset: 2px;
+}
+
+@media (max-width: 540px) {
+    .carousel-image {
+        aspect-ratio: 4 / 3;
+    }
+
+    .carousel-nav {
+        width: 38px;
+        height: 38px;
+    }
+
+    .carousel-thumb {
+        flex-basis: 72px;
+        height: 52px;
+    }
 }
 
 .detail-view>p {
@@ -81,24 +234,53 @@
     font-weight: 650;
 }
 
+.detail-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    margin: 0.25rem 0 1rem;
+}
+
 .whatsapp-button {
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    gap: 0.5rem;
     min-height: 46px;
-    margin: 0.25rem 0 1rem;
     padding: 0.7rem 1.15rem;
+    border: 1px solid #16a34a;
     border-radius: 10px;
     background: #16a34a;
     color: #fff;
+    font-size: 0.875rem;
     font-weight: 650;
     text-decoration: none;
+    box-shadow: 0 4px 20px rgb(30 32 34 / 6%);
     transition: background-color 150ms ease, transform 150ms ease;
+}
+
+.whatsapp-button svg {
+    width: 16px;
+    height: 16px;
 }
 
 .whatsapp-button:hover {
     transform: translateY(-1px);
     background: #15803d;
+    border-color: #15803d;
+}
+
+.whatsapp-button.is-fallback {
+    border-color: var(--border-subtle);
+    background: var(--surface-subtle);
+    color: var(--brand-navy);
+}
+
+.whatsapp-button.is-fallback:hover {
+    border-color: var(--brand-navy);
+    background: var(--brand-navy);
+    color: #fff;
 }
 
 .whatsapp-button:focus-visible {

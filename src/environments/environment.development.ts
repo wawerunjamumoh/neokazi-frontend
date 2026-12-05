@@ -5,5 +5,7 @@
  */
 export const environment = {
     production: false,
-    apiUrl: 'https://neokazi-webservice.onrender.com/api/v1'
+    apiUrl: 'https://neokazi-webservice.onrender.com/api/v1',
+    /** Last-resort WhatsApp number for listing enquiries, digits only (e.g. '254715546179'). */
+    whatsappNumber: ''
 };

@@ -11,4 +11,5 @@ export interface CompanyProfile {
     socialHandles: SocialHandle[];
     logoUrl: string | null;
     licenceNumber: string | null;
+    physicalAddress: string | null;
 }

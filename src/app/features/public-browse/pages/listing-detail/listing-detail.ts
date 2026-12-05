@@ -1,9 +1,10 @@
-import { Component, inject, input, OnInit, signal } from '@angular/core';
+import { Component, computed, inject, input, OnInit, signal } from '@angular/core';
 import { CurrencyPipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { DiscoveryService } from '../../services/discovery';
-import { PublicProperty } from '../../../../core/models/property.model';
+import { PublicProperty, PublicPropertyImage } from '../../../../core/models/property.model';
 import { CompanyProfileService } from '../../../../common/company-profile/company-profile';
+import { environment } from '../../../../../environments/environment';
 
 @Component({
   selector: 'app-listing-detail',
@@ -31,10 +32,15 @@ export class ListingDetail implements OnInit {
   property = signal<PublicProperty | null>(null);
   isLoading = signal(true);
 
-  availableImages() {
-    return (this.property()?.images ?? [])
-      .filter((image) => typeof image.image_url === 'string' && image.image_url.trim());
-  }
+  readonly images = computed<PublicPropertyImage[]>(() =>
+    (this.property()?.images ?? []).filter(
+      (image) => typeof image.image_url === 'string' && image.image_url.trim()
+    )
+  );
+
+  readonly activeImageIndex = signal(0);
+
+  readonly activeImage = computed(() => this.images()[this.activeImageIndex()] ?? null);
 
   hasAgentPhone(property: PublicProperty): boolean {
     return Boolean(
@@ -44,7 +50,33 @@ export class ListingDetail implements OnInit {
     );
   }
 
+  selectImage(index: number): void {
+    const total = this.images().length;
+    if (!total) return;
+    this.activeImageIndex.set((index + total) % total);
+  }
+
+  nextImage(): void {
+    this.selectImage(this.activeImageIndex() + 1);
+  }
+
+  previousImage(): void {
+    this.selectImage(this.activeImageIndex() - 1);
+  }
+
+  onCarouselKeydown(event: KeyboardEvent): void {
+    if (event.key === 'ArrowRight') {
+      event.preventDefault();
+      this.nextImage();
+    } else if (event.key === 'ArrowLeft') {
+      event.preventDefault();
+      this.previousImage();
+    }
+  }
+
   whatsAppUrl(property: PublicProperty): string | null {
+    // Prefer the agent who uploaded/edited the property, then fall back to the
+    // company's WhatsApp/phone line from the company profile.
     const agentPhone =
       property.agent?.phone_number ||
       property.agent?.phone ||
@@ -58,11 +90,18 @@ export class ListingDetail implements OnInit {
       (h) => h.platform.toLowerCase() === 'phone'
     );
 
-    const rawPhone =
-      agentPhone ||
-      companyWhatsApp?.handle ||
-      companyWhatsApp?.url ||
-      companyPhone?.handle;
+    // Public listings do not expose an agent phone yet, so the company profile
+    // is usually the only source; the environment value is the last resort.
+    // Channel `handle` and `url` are free text, so pick the first dialable one
+    // instead of trusting their order (e.g. handle 'neokazi', url '0715…').
+    const rawPhone = this.firstDialable([
+      agentPhone,
+      companyWhatsApp?.handle,
+      companyWhatsApp?.url,
+      companyPhone?.handle,
+      companyPhone?.url,
+      environment.whatsappNumber
+    ]);
 
     if (!rawPhone) return null;
 
@@ -74,8 +113,20 @@ export class ListingDetail implements OnInit {
     }
     if (!phone) return null;
 
+    // The message must open with the property name so the agent knows what the
+    // enquiry is about before reading anything else.
     const location = [property.town, property.county].filter(Boolean).join(', ');
-    const message = `Hello, I'm interested in ${property.title}${location ? ` in ${location}` : ''}.`;
+    const message = `${property.title} — Hello, I'm interested in this property`
+      + `${location ? ` in ${location}` : ''}. Please share more details.`;
     return `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
+  }
+
+  private firstDialable(candidates: (string | null | undefined)[]): string | null {
+    for (const candidate of candidates) {
+      if (candidate && candidate.replace(/\D/g, '').length >= 9) {
+        return candidate;
+      }
+    }
+    return null;
   }
 }
