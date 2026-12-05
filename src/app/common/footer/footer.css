@@ -52,7 +52,7 @@
 }
 
 .footer-content nav a:hover {
-    color: var(--brand-royal);
+    color: var(--brand-accent);
 }
 
 .footer-content small {

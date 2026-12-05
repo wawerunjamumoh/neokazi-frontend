@@ -15,7 +15,7 @@
 
 .eyebrow {
     margin: 0 0 0.4rem;
-    color: var(--brand-terracotta);
+    color: var(--brand-terracotta-accent);
     font-size: 0.78rem;
     font-weight: 700;
     letter-spacing: 0.1em;
@@ -24,7 +24,7 @@
 
 h1 {
     margin: 0;
-    color: var(--brand-navy);
+    color: var(--brand-accent);
     font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
     font-size: 1.8rem;
 }
@@ -71,8 +71,8 @@ input {
 }
 
 input:focus {
-    border-color: var(--brand-royal);
-    outline: 3px solid rgb(38 74 158 / 15%);
+    border-color: var(--brand-accent);
+    outline: 3px solid var(--focus-ring);
 }
 
 .field-error {
@@ -85,7 +85,7 @@ input:focus {
     padding: 0.75rem;
     border-radius: 0.5rem;
     background: var(--status-danger-soft);
-    color: var(--brand-terracotta);
+    color: var(--brand-terracotta-accent);
 }
 
 .submit-button {
@@ -115,7 +115,7 @@ input:focus {
 }
 
 .sign-in-prompt a {
-    color: var(--brand-royal);
+    color: var(--brand-accent);
     font-weight: 650;
     text-decoration: none;
 }

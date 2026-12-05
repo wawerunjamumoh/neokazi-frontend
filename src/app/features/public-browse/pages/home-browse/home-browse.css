@@ -30,7 +30,7 @@
 
 .sidebar-header h2 {
     margin: 0;
-    color: var(--brand-navy);
+    color: var(--brand-accent);
     font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
     font-size: 1.125rem;
 }
@@ -39,7 +39,7 @@
 .active-chips button {
     border: 0;
     background: transparent;
-    color: var(--brand-terracotta);
+    color: var(--brand-terracotta-accent);
     font-weight: 600;
     cursor: pointer;
 }
@@ -88,7 +88,7 @@
 }
 
 .count strong {
-    color: var(--brand-navy);
+    color: var(--brand-accent);
 }
 
 .sort-box {
@@ -143,7 +143,7 @@
 
 .empty-state h3 {
     margin: 0 0 0.5rem;
-    color: var(--brand-navy);
+    color: var(--brand-accent);
     font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
 }
 
@@ -155,7 +155,7 @@
 .pagination button {
     min-height: 40px;
     padding: 0.55rem 0.9rem;
-    border: 1px solid var(--brand-navy);
+    border: 1px solid var(--brand-accent);
     border-radius: 10px;
     background: var(--brand-navy);
     color: white;
@@ -180,7 +180,7 @@
     padding: 0.55rem 0.9rem;
     border-color: var(--border-subtle);
     background: var(--surface-card);
-    color: var(--brand-navy);
+    color: var(--brand-accent);
 }
 
 .pagination button:disabled {
@@ -189,7 +189,7 @@
 }
 
 .pagination button[aria-current="page"] {
-    border-color: var(--brand-navy);
+    border-color: var(--brand-accent);
     background: var(--brand-navy);
     color: #ffffff;
 }

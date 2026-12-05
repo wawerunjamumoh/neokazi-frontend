@@ -2,7 +2,10 @@
     <nav class="navbar" aria-label="Main navigation">
         <a class="brand" routerLink="/company" (click)="closeMenu()"
             aria-label="View the company profile">
-            <img class="brand-logo" src="/neokazi-logo.webp" alt="Neokazi" width="380" height="285" />
+            <img class="brand-logo brand-logo-light" src="/neokazi-logo-light.webp" alt="Neokazi"
+                width="277" height="122" />
+            <img class="brand-logo brand-logo-dark" src="/neokazi-logo-dark.webp" alt="Neokazi"
+                width="717" height="301" />
         </a>
 
         <button
@@ -39,6 +42,25 @@
             </div>
 
             <div class="nav-actions">
+                <button
+                    class="theme-toggle"
+                    type="button"
+                    aria-label="Toggle dark mode"
+                    title="Toggle dark mode"
+                    (click)="theme.toggle()">
+                    <svg class="theme-toggle-moon" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+                        stroke-linejoin="round" aria-hidden="true">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+                    </svg>
+                    <svg class="theme-toggle-sun" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+                        stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="4" />
+                        <path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.66 6.34l1.41-1.41" />
+                    </svg>
+                </button>
+
                 @if (auth.isAuthenticated()) {
                 <div class="profile-menu">
                     <button class="profile-trigger" type="button"
@@ -67,6 +89,7 @@
                         </div>
                         @if (auth.userRole() === 'AGENT' || auth.userRole() === 'ADMIN') {
                         <a routerLink="/workspace" role="menuitem" (click)="closeMenu()">My workspace</a>
+                        <a routerLink="/workspace/profile" role="menuitem" (click)="closeMenu()">My profile</a>
                         }
                         @if (auth.userRole() === 'ADMIN') {
                         <a routerLink="/admin/overview" role="menuitem" (click)="closeMenu()">Admin dashboard</a>

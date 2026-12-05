@@ -4,7 +4,7 @@ import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { tap, switchMap, catchError, map, of, throwError, timeout, finalize, shareReplay, Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { AuthResponse, LoginRequest, RegisterUserRequest, User } from '../models/auth.model';
+import { AuthResponse, LoginRequest, RegisterUserRequest, UpdateProfileRequest, User } from '../models/auth.model';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
@@ -80,6 +80,32 @@ export class AuthService {
 
     register(payload: RegisterUserRequest) {
         return this.http.post<User>(`${this.apiUrl}/register`, payload);
+    }
+
+    /** Updates the signed-in user's own account record. */
+    updateProfile(payload: UpdateProfileRequest) {
+        const current = this._currentUser();
+        if (!current?.id) {
+            return throwError(() => new Error('You need to be signed in to update your profile.'));
+        }
+
+        const usersUrl = `${environment.apiUrl}/users`;
+
+        return this.http.patch<User | { user: User }>(`${usersUrl}/${current.id}`, payload).pipe(
+            // The admin console updates users through /users/:id. If that route is
+            // restricted to admins, fall back to the self-service alias.
+            catchError((error) => {
+                const status = (error as { status?: number }).status;
+                if (status === 403 || status === 404) {
+                    return this.http.patch<User | { user: User }>(`${usersUrl}/me`, payload);
+                }
+                return throwError(() => error);
+            }),
+            map((res): User => ('user' in res && res.user ? res.user : (res as User))),
+            // Some responses omit untouched fields, so keep the local copy intact.
+            map((updated): User => ({ ...current, ...payload, ...updated })),
+            tap((user) => this._currentUser.set(user))
+        );
     }
 
     fetchMe() {

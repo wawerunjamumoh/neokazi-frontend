@@ -5,7 +5,7 @@
 
         <div class="max-w-2xl mb-12">
             <span
-                class="inline-block px-3 py-1 rounded-xs bg-surface-subtle text-brand-navy text-badge uppercase mb-3">
+                class="inline-block px-3 py-1 rounded-xs bg-surface-subtle text-brand-accent text-badge uppercase mb-3">
                 Get In Touch
             </span>
             <h1 class="font-heading text-display text-ink-primary">
@@ -25,7 +25,7 @@
                 <div
                     class="bg-surface-card border border-border-subtle rounded-lg p-6 sm:p-8 shadow-card space-y-6">
                     <div>
-                        <h2 class="font-heading text-h2 text-brand-navy">
+                        <h2 class="font-heading text-h2 text-brand-accent">
                             Direct Contact Channels
                         </h2>
                         <p class="text-specs text-ink-secondary mt-1">
@@ -49,7 +49,7 @@
                                     item.handle }}</span>
                             </div>
                             <span
-                                class="text-brand-royal text-specs font-semibold">Connect
+                                class="text-brand-accent text-specs font-semibold">Connect
                                 →</span>
                         </a>
                         }
@@ -119,7 +119,7 @@
 
                         @if (errorMessage()) {
                         <div
-                            class="p-3.5 rounded-sm bg-brand-terracotta/10 border border-brand-terracotta/30 text-brand-terracotta text-specs">
+                            class="p-3.5 rounded-sm bg-brand-terracotta/10 border border-brand-terracotta/30 text-brand-terracotta-accent text-specs">
                             {{ errorMessage() }}
                         </div>
                         }
@@ -134,7 +134,7 @@
                                     type="text"
                                     formControlName="fullName"
                                     placeholder="Jane Doe"
-                                    class="w-full px-3.5 py-2.5 text-field bg-surface-card border border-border-subtle rounded-sm focus:outline-none focus:border-brand-navy" />
+                                    class="w-full px-3.5 py-2.5 text-field bg-surface-card border border-border-subtle rounded-sm focus:outline-none focus:border-brand-accent" />
                             </div>
 
                             <div>
@@ -146,7 +146,7 @@
                                     type="tel"
                                     formControlName="phone"
                                     placeholder="0712 345 678"
-                                    class="w-full px-3.5 py-2.5 text-field bg-surface-card border border-border-subtle rounded-sm focus:outline-none focus:border-brand-navy" />
+                                    class="w-full px-3.5 py-2.5 text-field bg-surface-card border border-border-subtle rounded-sm focus:outline-none focus:border-brand-accent" />
                             </div>
                         </div>
 
@@ -160,7 +160,7 @@
                                     type="email"
                                     formControlName="email"
                                     placeholder="jane@example.com"
-                                    class="w-full px-3.5 py-2.5 text-field bg-surface-card border border-border-subtle rounded-sm focus:outline-none focus:border-brand-navy" />
+                                    class="w-full px-3.5 py-2.5 text-field bg-surface-card border border-border-subtle rounded-sm focus:outline-none focus:border-brand-accent" />
                             </div>
 
                             <div>
@@ -169,7 +169,7 @@
                                 <select
                                     id="subject"
                                     formControlName="subject"
-                                    class="w-full px-3.5 py-2.5 text-field bg-surface-card border border-border-subtle rounded-sm focus:outline-none focus:border-brand-navy">
+                                    class="w-full px-3.5 py-2.5 text-field bg-surface-card border border-border-subtle rounded-sm focus:outline-none focus:border-brand-accent">
                                     @for (s of subjects; track s) {
                                     <option [value]="s">{{ s }}</option>
                                     }
@@ -185,7 +185,7 @@
                                 rows="4"
                                 formControlName="message"
                                 placeholder="Tell us what kind of property you're looking for or how we can assist..."
-                                class="w-full px-3.5 py-2.5 text-field bg-surface-card border border-border-subtle rounded-sm focus:outline-none focus:border-brand-navy"></textarea>
+                                class="w-full px-3.5 py-2.5 text-field bg-surface-card border border-border-subtle rounded-sm focus:outline-none focus:border-brand-accent"></textarea>
                         </div>
 
                         <button

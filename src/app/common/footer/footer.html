@@ -36,7 +36,7 @@
                         type="email"
                         formControlName="email"
                         placeholder="Enter your email address"
-                        class="w-full sm:w-72 px-4 py-2.5 text-field bg-surface-card text-ink-primary placeholder-ink-muted border border-border-subtle rounded-l-sm focus:outline-none focus:border-brand-navy transition" />
+                        class="w-full sm:w-72 px-4 py-2.5 text-field bg-surface-card text-ink-primary placeholder-ink-muted border border-border-subtle rounded-l-sm focus:outline-none focus:border-brand-accent transition" />
                     <button
                         type="submit"
                         [disabled]="newsletterForm.invalid"
@@ -63,7 +63,7 @@
                             class="h-8 w-auto object-contain" />
                         }
                         <span
-                            class="font-heading text-[22px] font-bold tracking-[-0.02em] text-brand-navy uppercase">
+                            class="font-heading text-[22px] font-bold tracking-[-0.02em] text-brand-accent uppercase">
                             {{ company?.companyName || 'Neo Kazi Services' }}
                         </span>
                     </a>
@@ -76,7 +76,7 @@
 
                     @if (company?.licenceNumber) {
                     <div
-                        class="mt-3 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xs bg-surface-subtle text-brand-navy text-badge uppercase">
+                        class="mt-3 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xs bg-surface-subtle text-brand-accent text-badge uppercase">
                         <span>LICENSE NO: {{ company!.licenceNumber }}</span>
                     </div>
                     }
@@ -98,11 +98,11 @@
                             class="group inline-flex items-center gap-2 px-3 py-1.5 bg-surface-card border border-border-subtle rounded-sm text-specs text-ink-primary transition shadow-card"
                             [ngClass]="{
                     'hover:border-status-success hover:bg-status-success hover:text-white': item.platform.toLowerCase() === 'whatsapp',
-                    'hover:border-brand-navy hover:bg-brand-navy hover:text-white': item.platform.toLowerCase() !== 'whatsapp'
+                    'hover:border-brand-accent hover:bg-brand-navy hover:text-white': item.platform.toLowerCase() !== 'whatsapp'
                   }">
                             <span
                                 class="transition"
-                                [ngClass]="item.platform.toLowerCase() === 'whatsapp' ? 'text-status-success group-hover:text-white' : 'text-brand-navy group-hover:text-white'"
+                                [ngClass]="item.platform.toLowerCase() === 'whatsapp' ? 'text-status-success group-hover:text-white' : 'text-brand-accent group-hover:text-white'"
                                 [innerHTML]="getIcon(item.platform)"></span>
                             <span>{{ item.handle }}</span>
                         </a>
@@ -125,9 +125,9 @@
                             target="_blank"
                             rel="noopener noreferrer"
                             [attr.aria-label]="social.platform"
-                            class="group inline-flex items-center gap-2 px-3 py-1.5 bg-surface-card hover:bg-brand-navy border border-border-subtle hover:border-brand-navy rounded-pill text-specs text-ink-primary hover:text-white transition">
+                            class="group inline-flex items-center gap-2 px-3 py-1.5 bg-surface-card hover:bg-brand-navy border border-border-subtle hover:border-brand-accent rounded-pill text-specs text-ink-primary hover:text-white transition">
                             <span
-                                class="text-brand-navy group-hover:text-white transition"
+                                class="text-brand-accent group-hover:text-white transition"
                                 [innerHTML]="getIcon(social.platform)"></span>
                             <span>{{ social.handle }}</span>
                         </a>
@@ -143,14 +143,14 @@
                 @for (column of columns; track column.title) {
                 <div>
                     <h4
-                        class="font-heading text-specs font-bold text-brand-navy uppercase tracking-[0.04em] mb-4">
+                        class="font-heading text-specs font-bold text-brand-accent uppercase tracking-[0.04em] mb-4">
                         {{ column.title }}
                     </h4>
                     <ul class="space-y-3 text-field">
                         @for (link of column.links; track link.label) {
                         <li>
                             <a [routerLink]="link.route"
-                                class="inline-flex items-center gap-2 text-ink-secondary hover:text-brand-royal transition">
+                                class="inline-flex items-center gap-2 text-ink-secondary hover:text-brand-accent transition">
                                 <span>{{ link.label }}</span>
                                 @if (link.badge) {
                                 <span
@@ -174,12 +174,12 @@
                 'Neo Kazi Services' }}. All rights reserved.</p>
             <div class="flex items-center gap-6">
                 <a routerLink="/privacy"
-                    class="hover:text-brand-navy transition">Privacy Policy</a>
+                    class="hover:text-brand-accent transition">Privacy Policy</a>
                 <a routerLink="/terms"
-                    class="hover:text-brand-navy transition">Terms of
+                    class="hover:text-brand-accent transition">Terms of
                     Service</a>
                 <a routerLink="/cookies"
-                    class="hover:text-brand-navy transition">Cookie Policy</a>
+                    class="hover:text-brand-accent transition">Cookie Policy</a>
             </div>
         </div>
 

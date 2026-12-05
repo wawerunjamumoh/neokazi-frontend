@@ -4,8 +4,19 @@ export interface User {
     id: string;
     email: string;
     name: string;
+    phone?: string | null;
+    whatsappNumber?: string | null;
     role: UserRole;
+    /** The API serialises the entity flag as `is_active`; keep `isActive` for older payloads. */
+    is_active?: boolean;
     isActive?: boolean;
+}
+
+export interface UpdateProfileRequest {
+    name?: string;
+    email?: string;
+    phone?: string;
+    whatsappNumber?: string;
 }
 
 export interface LoginRequest {

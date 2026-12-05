@@ -3,6 +3,9 @@
 @config "../tailwind.config.js";
 @import 'tailwindcss';
 
+/* Class-based dark mode: toggled on <html> by ThemeService. */
+@custom-variant dark (&:where(.dark, .dark *));
+
 /*
  * Design tokens. Keep in sync with `theme.extend` in tailwind.config.js:
  * utilities are used in templates, these variables in component CSS.
@@ -12,9 +15,11 @@
     --brand-navy: #1a3668;
     --brand-navy-hover: #12264a;
     --brand-navy-soft: #eff2f8;
+    --brand-accent: #264a9e;
     --brand-terracotta: #a81813;
     --brand-terracotta-hover: #86130f;
     --brand-terracotta-soft: #fdf1ed;
+    --brand-terracotta-accent: #a81813;
     --brand-royal: #264a9e;
     --whatsapp: #16a34a;
     --whatsapp-hover: #15803d;
@@ -37,6 +42,8 @@
     --status-danger-soft: #fcebea;
     --status-danger-border: #fecaca;
     --status-info: #1d4ed8;
+    --header-bg: rgb(249 247 244 / 94%);
+    --focus-ring: var(--focus-ring);
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     color: var(--ink-primary);
     background: var(--surface-primary);
@@ -44,6 +51,37 @@
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+}
+
+/* Dark theme: only the semantic tokens change; component CSS follows. */
+.dark {
+    color-scheme: dark;
+    --brand-navy-soft: #1c2a44;
+    --brand-accent: #9dc0ff;
+    --brand-terracotta-soft: #2c1a17;
+    --brand-terracotta-accent: #ff9c8f;
+    --surface-primary: #0f1218;
+    --surface-card: #171b22;
+    --surface-subtle: #1f252e;
+    --border-subtle: #2e3743;
+    --ink-primary: #e9edf3;
+    --ink-secondary: #aab4c2;
+    --ink-muted: #7e8a9a;
+    --status-success: #4ade80;
+    --status-success-soft: #12291c;
+    --status-success-border: #1e5c3d;
+    --status-warning: #fbbf24;
+    --status-danger: #f87171;
+    --status-danger-soft: #2a1518;
+    --status-danger-border: #6b2323;
+    --status-info: #93b4f5;
+    --header-bg: rgb(15 18 24 / 94%);
+    --focus-ring: rgb(157 192 255 / 45%);
+}
+
+.dark body {
+    background: var(--surface-primary);
+    color: var(--ink-primary);
 }
 
 *,
@@ -103,6 +141,6 @@ a:focus-visible,
 input:focus-visible,
 select:focus-visible,
 textarea:focus-visible {
-    outline: 3px solid rgb(38 74 158 / 28%);
+    outline: 3px solid var(--focus-ring);
     outline-offset: 2px;
 }

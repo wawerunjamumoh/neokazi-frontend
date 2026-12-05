@@ -87,6 +87,11 @@ export const routes: Routes = [
                 title: 'My properties — Neo Kazi Workspace',
             },
             {
+                path: 'profile',
+                loadComponent: () => import('./features/workspace/pages/profile/profile').then(m => m.Profile),
+                title: 'My profile — Neo Kazi Workspace',
+            },
+            {
                 path: 'new',
                 loadComponent: () => import('./features/workspace/pages/property-editor/property-editor').then(m => m.PropertyEditor),
                 title: 'New property — Neo Kazi Workspace',

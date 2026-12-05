@@ -71,7 +71,7 @@
                 <!-- Direct contact channels -->
                 @if (companyService.directContacts().length) {
                 <div>
-                    <h2 class="font-heading text-h2 text-brand-navy mb-3">
+                    <h2 class="font-heading text-h2 text-brand-accent mb-3">
                         Talk to us directly
                     </h2>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -80,7 +80,7 @@
                         <a [href]="item.url"
                             [target]="item.platform.toLowerCase() === 'whatsapp' ? '_blank' : '_self'"
                             [rel]="item.platform.toLowerCase() === 'whatsapp' ? 'noopener noreferrer' : ''"
-                            class="flex items-center justify-between gap-3 px-4 py-3 rounded-sm bg-surface-primary border border-border-subtle hover:border-brand-navy transition">
+                            class="flex items-center justify-between gap-3 px-4 py-3 rounded-sm bg-surface-primary border border-border-subtle hover:border-brand-accent transition">
                             <span
                                 class="text-badge uppercase text-ink-muted">{{ item.platform }}</span>
                             <span
@@ -94,7 +94,7 @@
                 <!-- Social profiles -->
                 @if (companyService.socialLinks().length) {
                 <div>
-                    <h2 class="font-heading text-h2 text-brand-navy mb-3">
+                    <h2 class="font-heading text-h2 text-brand-accent mb-3">
                         Follow our work
                     </h2>
                     <div class="flex flex-wrap gap-2">
@@ -120,7 +120,7 @@
                         Browse properties
                     </a>
                     <a routerLink="/contact"
-                        class="px-5 py-3 bg-surface-subtle hover:bg-border-subtle text-brand-navy font-heading text-btn rounded-sm transition">
+                        class="px-5 py-3 bg-surface-subtle hover:bg-border-subtle text-brand-accent font-heading text-btn rounded-sm transition">
                         Contact the team
                     </a>
                 </div>

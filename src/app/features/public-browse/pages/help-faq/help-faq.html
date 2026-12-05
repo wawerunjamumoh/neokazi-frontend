@@ -3,7 +3,7 @@
 
         <div class="text-center max-w-2xl mx-auto mb-10">
             <span
-                class="inline-block px-3 py-1 rounded-xs bg-surface-subtle text-brand-navy text-badge uppercase mb-3">
+                class="inline-block px-3 py-1 rounded-xs bg-surface-subtle text-brand-accent text-badge uppercase mb-3">
                 Help Center
             </span>
             <h1 class="font-heading text-display text-ink-primary">
@@ -24,7 +24,7 @@
                 class="px-4 py-2 rounded-pill text-specs transition cursor-pointer"
                 [ngClass]="selectedCategory() === cat
             ? 'bg-brand-navy text-white'
-            : 'bg-surface-card text-ink-secondary border border-border-subtle hover:border-brand-navy'">
+            : 'bg-surface-card text-ink-secondary border border-border-subtle hover:border-brand-accent'">
                 {{ cat }}
             </button>
             }
@@ -41,13 +41,13 @@
                     class="w-full px-6 py-4 text-left flex items-center justify-between gap-4 cursor-pointer">
                     <div>
                         <span
-                            class="text-badge uppercase text-brand-royal block mb-1">{{
+                            class="text-badge uppercase text-brand-accent block mb-1">{{
                             faq.category }}</span>
                         <span
                             class="font-heading text-lead font-semibold text-ink-primary">{{
                             faq.question }}</span>
                     </div>
-                    <span class="text-brand-navy text-xl font-bold shrink-0">
+                    <span class="text-brand-accent text-xl font-bold shrink-0">
                         {{ openIndex() === i ? '−' : '+' }}
                     </span>
                 </button>

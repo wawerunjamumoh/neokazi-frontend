@@ -12,14 +12,16 @@ module.exports = {
                     navy: {
                         DEFAULT: '#1A3668',
                         hover: '#12264A',
-                        soft: '#EFF2F8',
+                        soft: 'var(--brand-navy-soft)',
                     },
                     terracotta: {
                         DEFAULT: '#A81813',
                         hover: '#86130F',
-                        soft: '#FDF1ED',
+                        soft: 'var(--brand-terracotta-soft)',
+                        accent: 'var(--brand-terracotta-accent)',
                     },
                     royal: '#264A9E',
+                    accent: 'var(--brand-accent)',
                 },
                 whatsapp: {
                     DEFAULT: '#16A34A',
@@ -27,23 +29,23 @@ module.exports = {
                     soft: '#86EFAC',
                 },
                 surface: {
-                    primary: '#F9F7F4',
-                    card: '#FFFFFF',
-                    subtle: '#EFECE6',
+                    primary: 'var(--surface-primary)',
+                    card: 'var(--surface-card)',
+                    subtle: 'var(--surface-subtle)',
                 },
                 border: {
-                    subtle: '#E2DDD5',
+                    subtle: 'var(--border-subtle)',
                 },
                 ink: {
-                    primary: '#1E2022',
-                    secondary: '#5A6068',
-                    muted: '#8C939D',
+                    primary: 'var(--ink-primary)',
+                    secondary: 'var(--ink-secondary)',
+                    muted: 'var(--ink-muted)',
                 },
                 status: {
-                    success: '#1E7E52',
-                    warning: '#D97706',
-                    danger: '#B91C1C',
-                    info: '#1D4ED8',
+                    success: 'var(--status-success)',
+                    warning: 'var(--status-warning)',
+                    danger: 'var(--status-danger)',
+                    info: 'var(--status-info)',
                 },
                 onnavy: {
                     muted: '#CBD5E1',

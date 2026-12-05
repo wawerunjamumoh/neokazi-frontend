@@ -1,8 +1,8 @@
 <section class="space-y-6">
     <header class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-            <p class="mb-1 text-xs font-bold uppercase tracking-[0.12em] text-brand-terracotta">Workspace</p>
-            <h1 class="font-heading text-h1 text-brand-navy">My properties</h1>
+            <p class="mb-1 text-xs font-bold uppercase tracking-[0.12em] text-brand-terracotta-accent">Workspace</p>
+            <h1 class="font-heading text-h1 text-brand-accent">My properties</h1>
             <p class="mt-1 text-sm text-ink-secondary">Manage your listings and keep their details up to date.</p>
         </div>
 
@@ -38,7 +38,7 @@
                         {{ prop.price | currency:'KES ':'symbol':'1.0-0' }}
                     </td>
                     <td class="px-3 py-4">
-                        <span class="inline-flex rounded-pill bg-brand-navy-soft px-2.5 py-1 text-xs font-bold text-brand-royal">
+                        <span class="inline-flex rounded-pill bg-brand-navy-soft px-2.5 py-1 text-xs font-bold text-brand-accent">
                             {{ prop.status }}
                         </span>
                     </td>
@@ -56,7 +56,7 @@
                     <td class="px-3 py-4">
                         <div class="flex flex-wrap items-center justify-end gap-2">
                             <a [routerLink]="['/workspace/edit', prop.id]"
-                                class="rounded-md px-2 py-1.5 text-sm font-semibold text-brand-royal transition hover:bg-brand-navy-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-royal">
+                                class="rounded-md px-2 py-1.5 text-sm font-semibold text-brand-accent transition hover:bg-brand-navy-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-royal">
                                 Edit &amp; photos
                             </a>
                             <button type="button" (click)="onActivate(prop.id)"

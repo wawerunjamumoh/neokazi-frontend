@@ -33,7 +33,7 @@ export class UsersManage implements OnInit {
   });
 
   readonly activeCount = computed(() =>
-    this.admin.users().filter((user) => user.isActive !== false).length
+    this.admin.users().filter((user) => (user.isActive ?? user.is_active) !== false).length
   );
 
   ngOnInit(): void {

@@ -1,0 +1,99 @@
+<section class="mx-auto w-full max-w-3xl space-y-6">
+    <header>
+        <p class="mb-1 text-xs font-bold uppercase tracking-[0.12em] text-brand-terracotta-accent">Workspace</p>
+        <h1 class="font-heading text-h1 text-brand-accent">My profile</h1>
+        <p class="mt-1 text-sm text-ink-secondary">
+            Keep your contact details current so enquiries and listing information reach the right place.
+        </p>
+    </header>
+
+    @if (saveSuccess()) {
+    <div class="rounded-lg border border-status-success/25 bg-status-success/10 px-4 py-3 text-sm font-semibold text-status-success"
+        role="status">
+        {{ saveSuccess() }}
+    </div>
+    }
+
+    @if (saveError()) {
+    <div class="rounded-lg border border-brand-terracotta/25 bg-brand-terracotta/10 px-4 py-3 text-sm font-semibold text-brand-terracotta-accent"
+        role="alert">
+        {{ saveError() }}
+    </div>
+    }
+
+    <div class="rounded-lg border border-border-subtle bg-surface-card p-5 shadow-card sm:p-6">
+        <div class="mb-5 flex flex-wrap items-center gap-2">
+            <span class="inline-flex rounded-pill bg-brand-navy-soft px-3 py-1 text-xs font-bold uppercase tracking-wide text-brand-accent">
+                {{ auth.userRole() ?? 'USER' }}
+            </span>
+            @if ((auth.currentUser()?.isActive ?? auth.currentUser()?.is_active) !== false) {
+            <span class="inline-flex rounded-pill bg-status-success/10 px-3 py-1 text-xs font-bold text-status-success">Active</span>
+            } @else {
+            <span class="inline-flex rounded-pill bg-brand-terracotta/10 px-3 py-1 text-xs font-bold text-brand-terracotta-accent">Deactivated</span>
+            }
+        </div>
+
+        <form [formGroup]="form" (ngSubmit)="save()" novalidate class="grid gap-5 sm:grid-cols-2">
+            <div class="sm:col-span-2">
+                <label for="profile-name" class="mb-1.5 block text-sm font-semibold text-ink-primary">Full name</label>
+                <input id="profile-name" type="text" formControlName="name" autocomplete="name" maxlength="150" required
+                    class="h-11 w-full rounded-md border border-border-subtle bg-surface-primary px-4 text-field text-ink-primary placeholder:text-ink-muted focus:border-brand-accent focus:outline-none" />
+                @if (form.controls.name.touched && form.controls.name.invalid) {
+                <p class="mt-1 text-xs font-medium text-brand-terracotta-accent">
+                    Enter your name (150 characters or fewer).
+                </p>
+                }
+            </div>
+
+            <div class="sm:col-span-2">
+                <label for="profile-email" class="mb-1.5 block text-sm font-semibold text-ink-primary">Email address</label>
+                <input id="profile-email" type="email" formControlName="email" autocomplete="email" maxlength="255" required
+                    class="h-11 w-full rounded-md border border-border-subtle bg-surface-primary px-4 text-field text-ink-primary placeholder:text-ink-muted focus:border-brand-accent focus:outline-none" />
+                @if (form.controls.email.touched && form.controls.email.invalid) {
+                <p class="mt-1 text-xs font-medium text-brand-terracotta-accent">
+                    Enter a valid email address.
+                </p>
+                }
+            </div>
+
+            <div>
+                <label for="profile-phone" class="mb-1.5 block text-sm font-semibold text-ink-primary">
+                    Phone number <span class="font-normal text-ink-muted">(optional)</span>
+                </label>
+                <input id="profile-phone" type="tel" formControlName="phone" autocomplete="tel" maxlength="30"
+                    placeholder="+254 700 123 456"
+                    class="h-11 w-full rounded-md border border-border-subtle bg-surface-primary px-4 text-field text-ink-primary placeholder:text-ink-muted focus:border-brand-accent focus:outline-none" />
+                @if (form.controls.phone.touched && form.controls.phone.hasError('maxlength')) {
+                <p class="mt-1 text-xs font-medium text-brand-terracotta-accent">
+                    Phone number must be 30 characters or fewer.
+                </p>
+                }
+            </div>
+
+            <div>
+                <label for="profile-whatsapp" class="mb-1.5 block text-sm font-semibold text-ink-primary">
+                    WhatsApp number <span class="font-normal text-ink-muted">(optional)</span>
+                </label>
+                <input id="profile-whatsapp" type="tel" formControlName="whatsappNumber" autocomplete="tel" maxlength="30"
+                    placeholder="+254 700 123 456"
+                    class="h-11 w-full rounded-md border border-border-subtle bg-surface-primary px-4 text-field text-ink-primary placeholder:text-ink-muted focus:border-brand-accent focus:outline-none" />
+                @if (form.controls.whatsappNumber.touched && form.controls.whatsappNumber.hasError('maxlength')) {
+                <p class="mt-1 text-xs font-medium text-brand-terracotta-accent">
+                    WhatsApp number must be 30 characters or fewer.
+                </p>
+                }
+            </div>
+
+            <div class="flex flex-wrap items-center gap-3 border-t border-border-subtle pt-5 sm:col-span-2">
+                <button type="submit" [disabled]="isSaving() || form.pristine"
+                    class="h-11 rounded-md bg-brand-navy px-5 text-btn text-white transition hover:bg-brand-navy-hover disabled:cursor-not-allowed disabled:opacity-50">
+                    {{ isSaving() ? 'Saving…' : 'Save changes' }}
+                </button>
+                <a routerLink="/workspace"
+                    class="inline-flex h-11 items-center rounded-md border border-border-subtle px-5 text-btn font-semibold text-ink-secondary transition hover:bg-surface-subtle hover:text-ink-primary">
+                    Back to my properties
+                </a>
+            </div>
+        </form>
+    </div>
+</section>

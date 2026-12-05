@@ -1,21 +1,21 @@
 <section class="space-y-6">
   <header class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
     <div>
-      <p class="mb-1 text-xs font-bold uppercase tracking-[0.12em] text-brand-terracotta">Administration / Security</p>
-      <h1 class="font-heading text-h1 text-brand-navy">Audit logs</h1>
+      <p class="mb-1 text-xs font-bold uppercase tracking-[0.12em] text-brand-terracotta-accent">Administration / Security</p>
+      <h1 class="font-heading text-h1 text-brand-accent">Audit logs</h1>
       <p class="mt-1 text-sm text-ink-secondary">Review and monitor platform activity.</p>
     </div>
 
     <div class="flex gap-2">
       <button type="button" (click)="loadLogs()"
-        class="h-10 rounded-md border border-border-subtle bg-surface-card px-4 text-sm font-semibold text-brand-navy shadow-card">Refresh</button>
+        class="h-10 rounded-md border border-border-subtle bg-surface-card px-4 text-sm font-semibold text-brand-accent shadow-card">Refresh</button>
       <button type="button" (click)="exportLogs()" [disabled]="filteredLogs().length === 0"
         class="h-10 rounded-md bg-brand-navy px-4 text-sm font-semibold text-white disabled:opacity-50">Export CSV</button>
     </div>
   </header>
 
   @if (errorMessage()) {
-    <div class="rounded-lg border border-brand-terracotta/25 bg-brand-terracotta/10 px-4 py-3 text-sm font-semibold text-brand-terracotta" role="alert">{{ errorMessage() }}</div>
+    <div class="rounded-lg border border-brand-terracotta/25 bg-brand-terracotta/10 px-4 py-3 text-sm font-semibold text-brand-terracotta-accent" role="alert">{{ errorMessage() }}</div>
   }
 
   <section class="overflow-hidden rounded-lg border border-border-subtle bg-surface-card shadow-card">
@@ -24,7 +24,7 @@
         <span class="sr-only">Search audit logs</span>
         <input type="search" [value]="searchQuery()" (input)="searchQuery.set($any($event.target).value)"
           placeholder="Search actor, action, or resource..."
-          class="h-11 w-full rounded-md border border-border-subtle bg-surface-primary px-4 text-sm text-ink-primary placeholder:text-ink-muted focus:border-brand-royal focus:outline-none" />
+          class="h-11 w-full rounded-md border border-border-subtle bg-surface-primary px-4 text-sm text-ink-primary placeholder:text-ink-muted focus:border-brand-accent focus:outline-none" />
       </label>
       <span class="text-xs font-semibold text-ink-muted">{{ filteredLogs().length }} events on this page</span>
     </div>
@@ -48,7 +48,7 @@
               <tr class="border-b border-border-subtle last:border-0 hover:bg-surface-primary/70">
                 <td class="px-5 py-4">
                   <div class="flex items-center gap-3">
-                    <span class="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-brand-navy/10 text-xs font-bold text-brand-navy">{{ initials(actorName(log)) }}</span>
+                    <span class="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-brand-navy/10 text-xs font-bold text-brand-accent">{{ initials(actorName(log)) }}</span>
                     <div class="min-w-0">
                       <p class="truncate text-sm font-semibold text-ink-primary">{{ actorName(log) }}</p>
                       @if (log.actor?.email) {
@@ -61,7 +61,7 @@
                 <td class="max-w-52 px-5 py-4 text-sm text-ink-secondary">{{ resourceName(log) }}</td>
                 <td class="px-5 py-4">
                   @if (logStatus(log).toUpperCase() === 'FAILED') {
-                    <span class="rounded-pill bg-brand-terracotta/10 px-3 py-1.5 text-xs font-bold text-brand-terracotta">Failed</span>
+                    <span class="rounded-pill bg-brand-terracotta/10 px-3 py-1.5 text-xs font-bold text-brand-terracotta-accent">Failed</span>
                   } @else {
                     <span class="rounded-pill bg-status-success/10 px-3 py-1.5 text-xs font-bold text-status-success">{{ logStatus(log) }}</span>
                   }

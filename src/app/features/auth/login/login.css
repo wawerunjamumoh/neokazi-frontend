@@ -15,7 +15,7 @@
 
 .eyebrow {
     margin: 0 0 0.4rem;
-    color: var(--brand-terracotta);
+    color: var(--brand-terracotta-accent);
     font-size: 0.75rem;
     font-weight: 700;
     letter-spacing: 0.08em;
@@ -24,7 +24,7 @@
 
 h1 {
     margin: 0;
-    color: var(--brand-navy);
+    color: var(--brand-accent);
     font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
     font-size: 1.65rem;
     line-height: 1.25;
@@ -99,7 +99,7 @@ input::placeholder {
 
 .error-banner {
     background: var(--status-danger-soft);
-    color: var(--brand-terracotta);
+    color: var(--brand-terracotta-accent);
 }
 
 .success-banner {
@@ -113,7 +113,7 @@ input::placeholder {
 }
 
 .sign-up-prompt a {
-    color: var(--brand-royal);
+    color: var(--brand-accent);
     font-weight: 600;
     text-decoration: none;
 }

@@ -13,7 +13,7 @@
 .back-link {
   display: inline-flex;
   margin-bottom: 1.25rem;
-  color: var(--brand-royal);
+  color: var(--brand-accent);
   font-size: 0.875rem;
   font-weight: 650;
   text-decoration: none;
@@ -31,7 +31,7 @@
 .card-heading h2,
 .photo-empty h3 {
   margin: 0;
-  color: var(--brand-navy);
+  color: var(--brand-accent);
   font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
 }
 
@@ -40,7 +40,7 @@
 
 .eyebrow {
   margin: 0 0 0.35rem;
-  color: var(--brand-terracotta);
+  color: var(--brand-terracotta-accent);
   font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.08em;
@@ -52,7 +52,7 @@
   display: inline-flex;
   border-radius: 9999px;
   background: var(--brand-navy-soft);
-  color: var(--brand-royal);
+  color: var(--brand-accent);
   font-size: 0.75rem;
   font-weight: 700;
 }
@@ -86,7 +86,7 @@
 .card-heading h2 { font-size: 1.125rem; }
 .card-heading p { margin: 0.35rem 0 0; color: var(--ink-secondary); font-size: 0.8125rem; }
 .card-heading p span,
-.form-field label span { color: var(--brand-terracotta); }
+.form-field label span { color: var(--brand-terracotta-accent); }
 
 .form-error,
 .form-success {
@@ -100,7 +100,7 @@
 .form-error {
   border: 1px solid rgb(190 80 50 / 28%);
   background: var(--brand-terracotta-soft);
-  color: var(--brand-terracotta);
+  color: var(--brand-terracotta-accent);
 }
 
 .form-success {
@@ -135,7 +135,7 @@
 .form-field textarea { resize: vertical; padding: 0.75rem; }
 .form-field input:focus,
 .form-field select:focus,
-.form-field textarea:focus { border-color: var(--brand-royal); outline: 3px solid rgb(38 74 158 / 15%); }
+.form-field textarea:focus { border-color: var(--brand-accent); outline: 3px solid var(--focus-ring); }
 
 .checkbox-field {
   display: flex;
@@ -152,7 +152,7 @@
   width: 1.1rem;
   min-height: 0;
   height: 1.1rem;
-  accent-color: var(--brand-navy);
+  accent-color: var(--brand-accent);
 }
 
 .checkbox-field span { font-size: 0.875rem; font-weight: 650; }
@@ -233,11 +233,11 @@
   font-weight: 650;
 }
 
-.upload-status { color: var(--brand-royal); font-size: 0.8125rem; }
-.upload-error { color: var(--brand-terracotta); font-size: 0.8125rem; font-weight: 600; }
+.upload-status { color: var(--brand-accent); font-size: 0.8125rem; }
+.upload-error { color: var(--brand-terracotta-accent); font-size: 0.8125rem; font-weight: 600; }
 
 .preview-grid { margin-bottom: 0.75rem; }
-.preview-status { padding: 0.55rem; color: var(--brand-royal); font-size: 0.8125rem; font-weight: 650; }
+.preview-status { padding: 0.55rem; color: var(--brand-accent); font-size: 0.8125rem; font-weight: 650; }
 .photo-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
 .photo-item { overflow: hidden; border: 1px solid var(--border-subtle); border-radius: 12px; background: var(--surface-card); }
 .photo-preview { position: relative; aspect-ratio: 4 / 3; background: var(--surface-subtle); }
@@ -246,7 +246,7 @@
 .photo-actions { display: flex; gap: 0.35rem; padding: 0.55rem; }
 .photo-actions button { min-width: 36px; min-height: 36px; border: 1px solid var(--border-subtle); border-radius: 8px; background: var(--surface-primary); color: var(--ink-primary); cursor: pointer; }
 .photo-actions button:disabled { opacity: 0.4; cursor: not-allowed; }
-.photo-actions .delete-button { margin-left: auto; padding: 0 0.55rem; color: var(--brand-terracotta); }
+.photo-actions .delete-button { margin-left: auto; padding: 0 0.55rem; color: var(--brand-terracotta-accent); }
 
 .photo-empty { min-height: 220px; display: grid; place-content: center; justify-items: center; text-align: center; border: 1px dashed var(--border-subtle); border-radius: 12px; background: var(--surface-primary); }
 .photo-empty > span { color: var(--ink-muted); font-size: 2.5rem; }

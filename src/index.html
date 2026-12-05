@@ -6,14 +6,29 @@
     <base href="/">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="Browse verified homes, apartments and commercial spaces for sale and rent across Kenya, listed by trusted local agents.">
-    <meta name="theme-color" content="#1A3668">
+    <meta name="theme-color" content="#1A3668" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#0F1218" media="(prefers-color-scheme: dark)">
     <meta name="robots" content="index, follow">
+
+    <!-- Apply the saved theme before first paint to avoid a light flash. -->
+    <script>
+      (function () {
+        try {
+          var stored = localStorage.getItem('neokazi-theme');
+          var dark = stored ? stored === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+          if (dark) document.documentElement.classList.add('dark');
+          document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
+        } catch (e) { }
+      })();
+    </script>
     <meta name="author" content="Neo Kazi Services">
 
     <!-- Favicons (realfavicongenerator output in public/favicon_io) -->
     <link rel="icon" href="favicon_io/favicon.ico" sizes="any">
     <link rel="icon" type="image/png" sizes="32x32" href="favicon_io/favicon-32x32.png">
     <link rel="icon" type="image/png" sizes="16x16" href="favicon_io/favicon-16x16.png">
+    <link rel="icon" type="image/png" sizes="48x48" href="favicon_io/favicon-48x48.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="favicon_io/android-chrome-192x192.png">
     <link rel="apple-touch-icon" sizes="180x180" href="favicon_io/apple-touch-icon.png">
     <link rel="manifest" href="favicon_io/site.webmanifest">
 
