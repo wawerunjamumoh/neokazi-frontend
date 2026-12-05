@@ -5,6 +5,7 @@ import { DiscoveryService } from '../../services/discovery';
 import { PublicProperty, PublicPropertyImage } from '../../../../core/models/property.model';
 import { CompanyProfileService } from '../../../../common/company-profile/company-profile';
 import { environment } from '../../../../../environments/environment';
+import { toWhatsAppPhone } from '../../../../core/contact-links';
 
 @Component({
   selector: 'app-listing-detail',
@@ -105,12 +106,7 @@ export class ListingDetail implements OnInit {
 
     if (!rawPhone) return null;
 
-    let phone = rawPhone.replace(/\D/g, '');
-    if (rawPhone.trim().startsWith('00')) {
-      phone = phone.replace(/^00/, '');
-    } else if (phone.startsWith('0')) {
-      phone = `254${phone.slice(1)}`;
-    }
+    const phone = toWhatsAppPhone(rawPhone);
     if (!phone) return null;
 
     // The message must open with the property name so the agent knows what the

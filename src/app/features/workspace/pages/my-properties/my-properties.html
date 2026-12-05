@@ -1,57 +1,86 @@
-<header style="display:flex; justify-content:space-between; align-items:center; gap:1rem; margin-bottom:1.5rem; flex-wrap:wrap;">
-    <div>
-        <h1 style="margin:0; color:#172554; font-size:1.75rem;">My Properties</h1>
-        <p style="margin:.4rem 0 0; color:#64748b;">Manage your listings and keep their details up to date.</p>
-    </div>
-    <a routerLink="/workspace/new" style="display:inline-flex; align-items:center; padding:.7rem 1rem; border-radius:.5rem; background:#2563eb; color:#fff; text-decoration:none; font-weight:600; box-shadow:0 2px 6px #0f172a20;">+ Add New Property</a>
-</header>
+<section class="space-y-6">
+    <header class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+            <p class="mb-1 text-xs font-bold uppercase tracking-[0.12em] text-brand-terracotta">Workspace</p>
+            <h1 class="font-heading text-h1 text-brand-navy">My properties</h1>
+            <p class="mt-1 text-sm text-ink-secondary">Manage your listings and keep their details up to date.</p>
+        </div>
 
-@if (propertyService.isLoading()) {
-<div style="padding:2rem; text-align:center; color:#64748b; background:#f8fafc; border:1px solid #e2e8f0; border-radius:.75rem;">Loading workspace properties...</div>
-} @else {
-<div style="overflow-x:auto; background:#fff; border:1px solid #e2e8f0; border-radius:.75rem; box-shadow:0 4px 14px #0f172a0a;">
-<table style="width:100%; min-width:680px; border-collapse:collapse; text-align:left;">
-    <thead>
-        <tr style="background:#f8fafc; color:#475569;">
-            <th style="padding:.9rem 1rem; border-bottom:1px solid #e2e8f0; font-size:.75rem; text-transform:uppercase; letter-spacing:.05em;">Title</th>
-            <th style="padding:.9rem 1rem; border-bottom:1px solid #e2e8f0; font-size:.75rem; text-transform:uppercase; letter-spacing:.05em;">Location</th>
-            <th style="padding:.9rem 1rem; border-bottom:1px solid #e2e8f0; font-size:.75rem; text-transform:uppercase; letter-spacing:.05em;">Price</th>
-            <th style="padding:.9rem 1rem; border-bottom:1px solid #e2e8f0; font-size:.75rem; text-transform:uppercase; letter-spacing:.05em;">Status</th>
-            <th style="padding:.9rem 1rem; border-bottom:1px solid #e2e8f0; font-size:.75rem; text-transform:uppercase; letter-spacing:.05em;">Active</th>
-            <th style="padding:.9rem 1rem; border-bottom:1px solid #e2e8f0; font-size:.75rem; text-transform:uppercase; letter-spacing:.05em;">Actions</th>
-        </tr>
-    </thead>
-    <tbody>
-        @for (prop of propertyService.properties(); track prop.id) {
-        <tr style="color:#334155;">
-            <td style="padding:1rem; border-bottom:1px solid #f1f5f9; font-weight:600; color:#0f172a;">{{ prop.title }}</td>
-            <td style="padding:1rem; border-bottom:1px solid #f1f5f9;">{{ prop.location }}</td>
-            <td style="padding:1rem; border-bottom:1px solid #f1f5f9; white-space:nowrap;">{{ prop.price | currency:'KES ':'symbol':'1.0-0' }}</td>
-            <td style="padding:1rem; border-bottom:1px solid #f1f5f9;"><strong style="display:inline-block; padding:.3rem .6rem; border-radius:999px; background:#eff6ff; color:#1d4ed8; font-size:.8rem;">{{ prop.status }}</strong></td>
-            <td style="padding:1rem; border-bottom:1px solid #f1f5f9;">
-                @if (prop.is_active ?? true) {
-                <strong style="display:inline-block; padding:.3rem .6rem; border-radius:999px; background:#edf7f1; color:#1e7e52; font-size:.8rem;">Active</strong>
-                } @else {
-                <strong style="display:inline-block; padding:.3rem .6rem; border-radius:999px; background:#f1f5f9; color:#64748b; font-size:.8rem;">Inactive</strong>
+        <a routerLink="/workspace/new"
+            class="inline-flex h-11 items-center justify-center rounded-md bg-brand-navy px-5 text-btn text-white shadow-card transition hover:bg-brand-navy-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-royal">
+            + Add new property
+        </a>
+    </header>
+
+    @if (propertyService.isLoading()) {
+    <div class="rounded-lg border border-border-subtle bg-surface-card px-4 py-12 text-center text-sm text-ink-secondary">
+        Loading workspace properties...
+    </div>
+    } @else {
+    <div class="overflow-x-auto rounded-lg border border-border-subtle bg-surface-card shadow-card">
+        <table class="w-full min-w-[720px] border-collapse text-left">
+            <thead>
+                <tr class="border-b border-border-subtle text-xs font-bold uppercase tracking-wider text-ink-muted">
+                    <th class="px-4 py-3">Property</th>
+                    <th class="px-3 py-3">Location</th>
+                    <th class="px-3 py-3">Price</th>
+                    <th class="px-3 py-3">Status</th>
+                    <th class="px-3 py-3">Active</th>
+                    <th class="px-3 py-3 text-right">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @for (prop of propertyService.properties(); track prop.id) {
+                <tr class="border-b border-border-subtle last:border-0 hover:bg-surface-primary/70">
+                    <td class="px-4 py-4 font-semibold text-ink-primary">{{ prop.title }}</td>
+                    <td class="px-3 py-4 text-sm text-ink-secondary">{{ prop.location }}</td>
+                    <td class="whitespace-nowrap px-3 py-4 text-sm text-ink-primary">
+                        {{ prop.price | currency:'KES ':'symbol':'1.0-0' }}
+                    </td>
+                    <td class="px-3 py-4">
+                        <span class="inline-flex rounded-pill bg-brand-navy-soft px-2.5 py-1 text-xs font-bold text-brand-royal">
+                            {{ prop.status }}
+                        </span>
+                    </td>
+                    <td class="px-3 py-4">
+                        @if (prop.is_active ?? true) {
+                        <span class="inline-flex rounded-pill bg-status-success/10 px-2.5 py-1 text-xs font-bold text-status-success">
+                            Active
+                        </span>
+                        } @else {
+                        <span class="inline-flex rounded-pill bg-surface-subtle px-2.5 py-1 text-xs font-bold text-ink-secondary">
+                            Inactive
+                        </span>
+                        }
+                    </td>
+                    <td class="px-3 py-4">
+                        <div class="flex flex-wrap items-center justify-end gap-2">
+                            <a [routerLink]="['/workspace/edit', prop.id]"
+                                class="rounded-md px-2 py-1.5 text-sm font-semibold text-brand-royal transition hover:bg-brand-navy-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-royal">
+                                Edit &amp; photos
+                            </a>
+                            <button type="button" (click)="onActivate(prop.id)"
+                                [disabled]="prop.status === 'ACTIVE'"
+                                class="rounded-md border border-status-success/30 bg-surface-card px-3 py-1.5 text-sm font-semibold text-status-success transition hover:bg-status-success/10 disabled:cursor-not-allowed disabled:opacity-50">
+                                Activate
+                            </button>
+                            <button type="button" (click)="onArchive(prop.id)"
+                                [disabled]="prop.status === 'ARCHIVED'"
+                                class="rounded-md border border-status-danger/30 bg-surface-card px-3 py-1.5 text-sm font-semibold text-status-danger transition hover:bg-status-danger/10 disabled:cursor-not-allowed disabled:opacity-50">
+                                Archive
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                } @empty {
+                <tr>
+                    <td colspan="6" class="px-4 py-12 text-center text-sm text-ink-secondary">
+                        No properties found. Add your first listing to get started.
+                    </td>
+                </tr>
                 }
-            </td>
-            <td style="padding:1rem; border-bottom:1px solid #f1f5f9; white-space:nowrap;">
-                <a [routerLink]="['/workspace/edit', prop.id]" style="color:#2563eb; font-weight:600; text-decoration:none;">Edit & Photos</a>
-                <button (click)="onActivate(prop.id)" [disabled]="prop.status === 'ACTIVE'"
-                    [style.opacity]="prop.status === 'ACTIVE' ? .5 : 1"
-                    [style.cursor]="prop.status === 'ACTIVE' ? 'not-allowed' : 'pointer'"
-                    style="margin-left:.75rem; padding:.45rem .7rem; border:1px solid #bbf7d0; border-radius:.4rem; background:#fff; color:#15803d; font:inherit; font-size:.875rem;">Activate</button>
-                <button (click)="onArchive(prop.id)" [disabled]="prop.status === 'ARCHIVED'"
-                    [style.opacity]="prop.status === 'ARCHIVED' ? .5 : 1"
-                    [style.cursor]="prop.status === 'ARCHIVED' ? 'not-allowed' : 'pointer'"
-                    style="margin-left:.75rem; padding:.45rem .7rem; border:1px solid #fecaca; border-radius:.4rem; background:#fff; color:#b91c1c; font:inherit; font-size:.875rem;">Archive</button>
-            </td>
-        </tr>
-        } @empty {
-        <tr><td colspan="6" style="padding:2rem 1rem; text-align:center; color:#64748b;">No properties found. Click "+ Add New Property" to
-                create one.</td></tr>
-        }
-    </tbody>
-</table>
-</div>
-}
+            </tbody>
+        </table>
+    </div>
+    }
+</section>

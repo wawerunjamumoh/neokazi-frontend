@@ -76,7 +76,7 @@ input:focus {
 }
 
 .field-error {
-    color: #b91c1c;
+    color: var(--status-danger);
     font-size: 0.8rem;
 }
 
@@ -84,7 +84,7 @@ input:focus {
     margin-bottom: 1rem;
     padding: 0.75rem;
     border-radius: 0.5rem;
-    background: #fcebea;
+    background: var(--status-danger-soft);
     color: var(--brand-terracotta);
 }
 

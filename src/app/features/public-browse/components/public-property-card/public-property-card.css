@@ -63,7 +63,7 @@
     min-height: 24px;
     padding: 0.3rem 0.6rem;
     border-radius: 9999px;
-    background: #eff2f8;
+    background: var(--brand-navy-soft);
     color: var(--brand-royal);
     font-size: 0.6875rem;
     font-weight: 600;

@@ -35,7 +35,7 @@
 
                     <div class="space-y-3">
                         @for (item of companyService.directContacts(); track
-                        item.platform) {
+                        $index) {
                         <a
                             [href]="item.url"
                             [target]="item.platform.toLowerCase() === 'whatsapp' ? '_blank' : '_self'"
@@ -45,7 +45,7 @@
                                     class="block text-badge uppercase text-ink-muted">{{
                                     item.platform }}</span>
                                 <span
-                                    class="text-[14px] font-semibold text-ink-primary">{{
+                                    class="text-field font-semibold text-ink-primary">{{
                                     item.handle }}</span>
                             </div>
                             <span
@@ -62,7 +62,7 @@
                             Media</p>
                         <div class="flex flex-wrap gap-2">
                             @for (social of companyService.socialLinks(); track
-                            social.platform) {
+                            $index) {
                             <a
                                 [href]="social.url"
                                 target="_blank"
@@ -134,7 +134,7 @@
                                     type="text"
                                     formControlName="fullName"
                                     placeholder="Jane Doe"
-                                    class="w-full px-3.5 py-2.5 text-[14px] bg-surface-card border border-border-subtle rounded-sm focus:outline-none focus:border-brand-navy" />
+                                    class="w-full px-3.5 py-2.5 text-field bg-surface-card border border-border-subtle rounded-sm focus:outline-none focus:border-brand-navy" />
                             </div>
 
                             <div>
@@ -146,7 +146,7 @@
                                     type="tel"
                                     formControlName="phone"
                                     placeholder="0712 345 678"
-                                    class="w-full px-3.5 py-2.5 text-[14px] bg-surface-card border border-border-subtle rounded-sm focus:outline-none focus:border-brand-navy" />
+                                    class="w-full px-3.5 py-2.5 text-field bg-surface-card border border-border-subtle rounded-sm focus:outline-none focus:border-brand-navy" />
                             </div>
                         </div>
 
@@ -160,7 +160,7 @@
                                     type="email"
                                     formControlName="email"
                                     placeholder="jane@example.com"
-                                    class="w-full px-3.5 py-2.5 text-[14px] bg-surface-card border border-border-subtle rounded-sm focus:outline-none focus:border-brand-navy" />
+                                    class="w-full px-3.5 py-2.5 text-field bg-surface-card border border-border-subtle rounded-sm focus:outline-none focus:border-brand-navy" />
                             </div>
 
                             <div>
@@ -169,7 +169,7 @@
                                 <select
                                     id="subject"
                                     formControlName="subject"
-                                    class="w-full px-3.5 py-2.5 text-[14px] bg-surface-card border border-border-subtle rounded-sm focus:outline-none focus:border-brand-navy">
+                                    class="w-full px-3.5 py-2.5 text-field bg-surface-card border border-border-subtle rounded-sm focus:outline-none focus:border-brand-navy">
                                     @for (s of subjects; track s) {
                                     <option [value]="s">{{ s }}</option>
                                     }
@@ -185,7 +185,7 @@
                                 rows="4"
                                 formControlName="message"
                                 placeholder="Tell us what kind of property you're looking for or how we can assist..."
-                                class="w-full px-3.5 py-2.5 text-[14px] bg-surface-card border border-border-subtle rounded-sm focus:outline-none focus:border-brand-navy"></textarea>
+                                class="w-full px-3.5 py-2.5 text-field bg-surface-card border border-border-subtle rounded-sm focus:outline-none focus:border-brand-navy"></textarea>
                         </div>
 
                         <button

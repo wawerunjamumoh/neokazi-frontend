@@ -98,12 +98,12 @@ input::placeholder {
 }
 
 .error-banner {
-    background: #fcebea;
+    background: var(--status-danger-soft);
     color: var(--brand-terracotta);
 }
 
 .success-banner {
-    background: #e8f3ed;
+    background: var(--status-success-soft);
     color: var(--status-success);
 }
 

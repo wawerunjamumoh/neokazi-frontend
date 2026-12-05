@@ -31,7 +31,7 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
     .admin-sidebar {
       width: 220px;
       flex: 0 0 220px;
-      background: #1A3668; /* Neo Kazi Brand Navy */
+      background: var(--brand-navy);
       color: white;
       padding: 1.5rem;
     }
@@ -72,13 +72,13 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
       margin: 0.5rem 0;
     }
     .admin-sidebar a.workspace-link {
-      color: #93c5fd;
+      color: var(--on-navy-accent);
     }
     .admin-main {
       min-width: 0;
       flex: 1;
       padding: 2rem;
-      background: #F9F7F4; /* Neo Kazi Warm Alabaster */
+      background: var(--surface-primary);
     }
     @media (max-width: 800px) {
       .admin-shell { flex-direction: column; }

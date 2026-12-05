@@ -249,9 +249,9 @@
     gap: 0.5rem;
     min-height: 46px;
     padding: 0.7rem 1.15rem;
-    border: 1px solid #16a34a;
+    border: 1px solid var(--whatsapp);
     border-radius: 10px;
-    background: #16a34a;
+    background: var(--whatsapp);
     color: #fff;
     font-size: 0.875rem;
     font-weight: 650;
@@ -267,8 +267,8 @@
 
 .whatsapp-button:hover {
     transform: translateY(-1px);
-    background: #15803d;
-    border-color: #15803d;
+    background: var(--whatsapp-hover);
+    border-color: var(--whatsapp-hover);
 }
 
 .whatsapp-button.is-fallback {
@@ -284,7 +284,7 @@
 }
 
 .whatsapp-button:focus-visible {
-    outline: 3px solid #86efac;
+    outline: 3px solid var(--whatsapp-soft);
     outline-offset: 3px;
 }
 

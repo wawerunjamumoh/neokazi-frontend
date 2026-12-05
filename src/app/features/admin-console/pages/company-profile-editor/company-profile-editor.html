@@ -7,7 +7,7 @@
             <h1 class="font-heading text-h1 text-ink-primary">
                 {{ isCreating() ? 'Create Company Profile' : 'Company Profile & Socials' }}
             </h1>
-            <p class="text-[14px] text-ink-secondary mt-1">
+            <p class="text-field text-ink-secondary mt-1">
                 {{ isCreating()
                     ? 'Set up your brand details, license number, and contact channels for the public site.'
                     : 'Manage your brand details, license number, and contact channels displayed across the site and footer.' }}
@@ -30,14 +30,14 @@
     <!-- Error Alert -->
     @if (errorMessage()) {
     <div
-        class="mb-6 px-4 py-3 rounded-sm bg-brand-terracotta/10 border border-brand-terracotta/30 text-brand-terracotta text-[14px] font-medium">
+        class="mb-6 px-4 py-3 rounded-sm bg-brand-terracotta/10 border border-brand-terracotta/30 text-brand-terracotta text-field font-medium">
         {{ errorMessage() }}
     </div>
     }
 
     @if (companyService.isLoading() && !companyService.profile()) {
     <div
-        class="bg-surface-card rounded-lg border border-border-subtle p-12 text-center text-ink-secondary text-[14px]">
+        class="bg-surface-card rounded-lg border border-border-subtle p-12 text-center text-ink-secondary text-field">
         Loading company profile...
     </div>
     } @else {
@@ -59,7 +59,7 @@
                         type="text"
                         formControlName="companyName"
                         placeholder="Neo Kazi Services"
-                        class="w-full px-3.5 py-2.5 text-[14px] bg-surface-card text-ink-primary placeholder-ink-muted border border-border-subtle rounded-sm focus:outline-none focus:border-brand-navy transition" />
+                        class="w-full px-3.5 py-2.5 text-field bg-surface-card text-ink-primary placeholder-ink-muted border border-border-subtle rounded-sm focus:outline-none focus:border-brand-navy transition" />
                 </div>
 
                 <div>
@@ -71,7 +71,7 @@
                         type="text"
                         formControlName="licenceNumber"
                         placeholder="e.g. A21WEDLD04"
-                        class="w-full px-3.5 py-2.5 text-[14px] bg-surface-card text-ink-primary placeholder-ink-muted border border-border-subtle rounded-sm focus:outline-none focus:border-brand-navy transition uppercase" />
+                        class="w-full px-3.5 py-2.5 text-field bg-surface-card text-ink-primary placeholder-ink-muted border border-border-subtle rounded-sm focus:outline-none focus:border-brand-navy transition uppercase" />
                 </div>
 
                 <div class="sm:col-span-2">
@@ -83,7 +83,7 @@
                         rows="3"
                         formControlName="bio"
                         placeholder="Your Real Estate Partner"
-                        class="w-full px-3.5 py-2.5 text-[14px] bg-surface-card text-ink-primary placeholder-ink-muted border border-border-subtle rounded-sm focus:outline-none focus:border-brand-navy transition"></textarea>
+                        class="w-full px-3.5 py-2.5 text-field bg-surface-card text-ink-primary placeholder-ink-muted border border-border-subtle rounded-sm focus:outline-none focus:border-brand-navy transition"></textarea>
                 </div>
 
                 <div class="sm:col-span-2">
@@ -96,8 +96,8 @@
                         type="text"
                         formControlName="physicalAddress"
                         placeholder="e.g. Nyali Business Centre, 2nd Floor, Mombasa"
-                        class="w-full px-3.5 py-2.5 text-[14px] bg-surface-card text-ink-primary placeholder-ink-muted border border-border-subtle rounded-sm focus:outline-none focus:border-brand-navy transition" />
-                    <p class="mt-1 text-[12px] text-ink-muted">
+                        class="w-full px-3.5 py-2.5 text-field bg-surface-card text-ink-primary placeholder-ink-muted border border-border-subtle rounded-sm focus:outline-none focus:border-brand-navy transition" />
+                    <p class="mt-1 text-xs text-ink-muted">
                         Shown on the public company profile so clients can find
                         your office.
                     </p>
@@ -114,7 +114,7 @@
                             type="url"
                             formControlName="logoUrl"
                             placeholder="https://example.com"
-                            class="flex-1 px-3.5 py-2.5 text-[14px] bg-surface-card text-ink-primary placeholder-ink-muted border border-border-subtle rounded-sm focus:outline-none focus:border-brand-navy transition" />
+                            class="flex-1 px-3.5 py-2.5 text-field bg-surface-card text-ink-primary placeholder-ink-muted border border-border-subtle rounded-sm focus:outline-none focus:border-brand-navy transition" />
                         @if (profileForm.get('logoUrl')?.value) {
                         <img
                             [src]="profileForm.get('logoUrl')?.value"

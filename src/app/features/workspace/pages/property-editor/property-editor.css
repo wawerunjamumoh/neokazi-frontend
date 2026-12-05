@@ -51,7 +51,7 @@
 .cover-badge {
   display: inline-flex;
   border-radius: 9999px;
-  background: #eff2f8;
+  background: var(--brand-navy-soft);
   color: var(--brand-royal);
   font-size: 0.75rem;
   font-weight: 700;
@@ -99,13 +99,13 @@
 
 .form-error {
   border: 1px solid rgb(190 80 50 / 28%);
-  background: #fdf1ed;
+  background: var(--brand-terracotta-soft);
   color: var(--brand-terracotta);
 }
 
 .form-success {
   border: 1px solid rgb(30 126 82 / 24%);
-  background: #edf7f1;
+  background: var(--status-success-soft);
   color: var(--status-success);
 }
 
@@ -227,7 +227,7 @@
   padding: 0.65rem 0.75rem;
   border: 1px solid rgb(30 126 82 / 24%);
   border-radius: 10px;
-  background: #edf7f1;
+  background: var(--status-success-soft);
   color: var(--status-success);
   font-size: 0.8125rem;
   font-weight: 650;

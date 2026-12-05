@@ -1,8 +1,18 @@
 import { Injectable, inject, signal, computed } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, tap, catchError, of, switchMap } from 'rxjs';
-import { CompanyProfile } from '../../core/models/company-profile.model';
+import { CompanyProfile, SocialHandle } from '../../core/models/company-profile.model';
 import { environment } from '../../../environments/environment';
+import {
+  directContactLabel,
+  resolveDirectContactUrl,
+  resolveSocialUrl,
+} from '../../core/contact-links';
+
+/** A social/contact entry with a guaranteed absolute URL. */
+export interface ResolvedHandle extends SocialHandle {
+  url: string;
+}
 
 @Injectable({
   providedIn: 'root',
@@ -19,19 +29,39 @@ export class CompanyProfileService {
   readonly profile = this.profileState.asReadonly();
   readonly isLoading = this.loadingState.asReadonly();
 
-  // Split direct contact methods (phone, email, whatsapp) from social platforms
-  readonly directContacts = computed(() => {
+  // Split direct contact methods (phone, email, whatsapp) from social platforms.
+  // Entries are normalised into absolute URLs and unusable ones are dropped so
+  // the templates can never render a relative/broken href.
+  readonly directContacts = computed<ResolvedHandle[]>(() => {
     const handles = this.profileState()?.socialHandles ?? [];
-    return handles.filter((item) =>
-      ['phone', 'email', 'whatsapp'].includes(item.platform.toLowerCase())
-    );
+    return handles
+      .filter((item) =>
+        ['phone', 'email', 'whatsapp'].includes(item.platform.toLowerCase())
+      )
+      .map((item) => {
+        const url = resolveDirectContactUrl(item.platform, item.handle, item.url);
+        if (!url) return null;
+
+        return {
+          ...item,
+          url,
+          handle: directContactLabel(item.platform, item.handle, item.url),
+        };
+      })
+      .filter((item): item is ResolvedHandle => item !== null);
   });
 
-  readonly socialLinks = computed(() => {
+  readonly socialLinks = computed<ResolvedHandle[]>(() => {
     const handles = this.profileState()?.socialHandles ?? [];
-    return handles.filter(
-      (item) => !['phone', 'email', 'whatsapp'].includes(item.platform.toLowerCase())
-    );
+    return handles
+      .filter(
+        (item) => !['phone', 'email', 'whatsapp'].includes(item.platform.toLowerCase())
+      )
+      .map((item) => {
+        const url = resolveSocialUrl(item.platform, item.handle, item.url);
+        return url ? { ...item, url } : null;
+      })
+      .filter((item): item is ResolvedHandle => item !== null);
   });
 
   /**

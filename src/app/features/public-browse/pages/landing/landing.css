@@ -78,7 +78,7 @@
 
 .hero-content p {
     font-size: 1.1rem;
-    color: #cbd5e1;
+    color: var(--on-navy-muted);
     margin: 0;
 }
 
@@ -138,7 +138,7 @@
 }
 
 .btn-primary:hover {
-    background: #86130f;
+    background: var(--brand-terracotta-hover);
 }
 
 /* --- PAGE LAYOUT & SECTIONS --- */
@@ -239,7 +239,7 @@
 
 .loc-cta {
     font-size: 0.85rem;
-    color: #e6b9a2;
+    color: var(--on-navy-accent);
 }
 
 /* --- PROPERTY TYPE PILLS --- */
@@ -307,7 +307,7 @@
 
 .agent-cta p {
     margin: 0;
-    color: #e4e9f1;
+    color: var(--on-navy-text);
 }
 
 .btn-secondary {

@@ -12,9 +12,19 @@ module.exports = {
                     navy: {
                         DEFAULT: '#1A3668',
                         hover: '#12264A',
+                        soft: '#EFF2F8',
                     },
-                    terracotta: '#A81813',
+                    terracotta: {
+                        DEFAULT: '#A81813',
+                        hover: '#86130F',
+                        soft: '#FDF1ED',
+                    },
                     royal: '#264A9E',
+                },
+                whatsapp: {
+                    DEFAULT: '#16A34A',
+                    hover: '#15803D',
+                    soft: '#86EFAC',
                 },
                 surface: {
                     primary: '#F9F7F4',
@@ -32,6 +42,13 @@ module.exports = {
                 status: {
                     success: '#1E7E52',
                     warning: '#D97706',
+                    danger: '#B91C1C',
+                    info: '#1D4ED8',
+                },
+                onnavy: {
+                    muted: '#CBD5E1',
+                    text: '#E4E9F1',
+                    accent: '#E6B9A2',
                 },
             },
             fontFamily: {
@@ -47,6 +64,8 @@ module.exports = {
                 'specs': ['0.8125rem', { lineHeight: '1.4', letterSpacing: '0em', fontWeight: '500' }],
                 'btn': ['0.875rem', { lineHeight: '1.0', letterSpacing: '0.01em', fontWeight: '600' }],
                 'badge': ['0.6875rem', { lineHeight: '1.0', letterSpacing: '0.06em', fontWeight: '600' }],
+                'field': ['0.875rem', { lineHeight: '1.5', letterSpacing: '0em', fontWeight: '400' }],
+                'lead': ['1rem', { lineHeight: '1.6', letterSpacing: '0em', fontWeight: '400' }],
             },
             spacing: {
                 'space-1': '4px',

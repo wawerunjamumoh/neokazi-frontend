@@ -6,21 +6,21 @@ import { RouterLink } from '@angular/router';
   standalone: true,
   imports: [RouterLink],
   template: `
-    <section style="max-width:42rem; margin:5rem auto; padding:0 1.5rem; text-align:center;">
-      <p style="margin:0; color:#A81813; font-weight:700; letter-spacing:.08em; font-size:.8rem;">404</p>
-      <h1 style="margin:.75rem 0 0; color:#1A3668; font-size:2rem;">We couldn't find that page</h1>
-      <p style="margin:.75rem 0 0; color:#5A6068;">
+    <section class="mx-auto max-w-2xl px-6 py-20 text-center">
+      <p class="text-xs font-bold uppercase tracking-[0.08em] text-brand-terracotta">404</p>
+      <h1 class="mt-3 font-heading text-display text-brand-navy">We couldn't find that page</h1>
+      <p class="mt-3 text-body-default text-ink-secondary">
         The link may be broken, or the listing you're looking for is no longer available.
       </p>
-      <div style="margin-top:1.75rem; display:flex; gap:.75rem; justify-content:center; flex-wrap:wrap;">
+      <div class="mt-7 flex flex-wrap justify-center gap-3">
         <a
           routerLink="/properties"
-          style="padding:.7rem 1.1rem; border-radius:.5rem; background:#1A3668; color:#fff; text-decoration:none; font-weight:600;">
+          class="rounded-sm bg-brand-navy px-5 py-2.5 text-btn text-white transition hover:bg-brand-navy-hover">
           Browse properties
         </a>
         <a
           routerLink="/"
-          style="padding:.7rem 1.1rem; border-radius:.5rem; border:1px solid #E2DDD5; background:#fff; color:#1A3668; text-decoration:none; font-weight:600;">
+          class="rounded-sm border border-border-subtle bg-surface-card px-5 py-2.5 text-btn text-brand-navy transition hover:bg-surface-subtle">
           Back home
         </a>
       </div>
