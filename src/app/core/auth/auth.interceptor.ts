@@ -1,11 +1,13 @@
 import { HttpInterceptorFn, HttpErrorResponse } from '@angular/common/http';
 import { inject } from '@angular/core';
+import { Router } from '@angular/router';
 import { catchError, switchMap, throwError } from 'rxjs';
 import { AuthService } from './auth.service';
-import { environment } from '../../../environments/environment.development';
+import { environment } from '../../../environments/environment';
 
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
     const authService = inject(AuthService);
+    const router = inject(Router);
     const token = authService.getToken();
 
     // Only attach token to requests going to OUR backend API
@@ -41,8 +43,10 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
                         return next(retryReq);
                     }),
                     catchError((refreshErr) => {
-                        // Refresh token also expired -> force logout
+                        // Refresh token also expired -> drop the session and send
+                        // the user somewhere that explains why.
                         authService.clearSession();
+                        router.navigate(['/login']);
                         return throwError(() => refreshErr);
                     })
                 );

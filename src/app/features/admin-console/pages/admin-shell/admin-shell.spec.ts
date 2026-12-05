@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideTestProviders } from '../../../../testing/testing-providers';
 import { AdminShell } from './admin-shell';
 
 describe('AdminShell', () => {
@@ -7,6 +8,7 @@ describe('AdminShell', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
+      providers: [provideTestProviders()],
       imports: [AdminShell],
     }).compileComponents();
 

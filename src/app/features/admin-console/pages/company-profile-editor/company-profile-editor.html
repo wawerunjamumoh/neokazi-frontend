@@ -50,10 +50,11 @@
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
                 <div>
-                    <label class="block text-specs text-ink-primary mb-1.5">
+                    <label for="companyName" class="block text-specs text-ink-primary mb-1.5">
                         Company Name
                     </label>
                     <input
+                        id="companyName"
                         type="text"
                         formControlName="companyName"
                         placeholder="Neo Kazi Services"
@@ -61,10 +62,11 @@
                 </div>
 
                 <div>
-                    <label class="block text-specs text-ink-primary mb-1.5">
+                    <label for="licenceNumber" class="block text-specs text-ink-primary mb-1.5">
                         Real Estate License Number
                     </label>
                     <input
+                        id="licenceNumber"
                         type="text"
                         formControlName="licenceNumber"
                         placeholder="e.g. A21WEDLD04"
@@ -72,10 +74,11 @@
                 </div>
 
                 <div class="sm:col-span-2">
-                    <label class="block text-specs text-ink-primary mb-1.5">
+                    <label for="bio" class="block text-specs text-ink-primary mb-1.5">
                         Company Bio / Tagline
                     </label>
                     <textarea
+                        id="bio"
                         rows="3"
                         formControlName="bio"
                         placeholder="Your Real Estate Partner"
@@ -83,12 +86,13 @@
                 </div>
 
                 <div class="sm:col-span-2">
-                    <label class="block text-specs text-ink-primary mb-1.5">
+                    <label for="logoUrl" class="block text-specs text-ink-primary mb-1.5">
                         Logo Image URL <span
                             class="text-ink-muted font-normal">(optional)</span>
                     </label>
                     <div class="flex items-center gap-4">
                         <input
+                            id="logoUrl"
                             type="url"
                             formControlName="logoUrl"
                             placeholder="https://example.com"

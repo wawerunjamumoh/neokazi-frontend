@@ -17,6 +17,7 @@
             <th style="padding:.9rem 1rem; border-bottom:1px solid #e2e8f0; font-size:.75rem; text-transform:uppercase; letter-spacing:.05em;">Location</th>
             <th style="padding:.9rem 1rem; border-bottom:1px solid #e2e8f0; font-size:.75rem; text-transform:uppercase; letter-spacing:.05em;">Price</th>
             <th style="padding:.9rem 1rem; border-bottom:1px solid #e2e8f0; font-size:.75rem; text-transform:uppercase; letter-spacing:.05em;">Status</th>
+            <th style="padding:.9rem 1rem; border-bottom:1px solid #e2e8f0; font-size:.75rem; text-transform:uppercase; letter-spacing:.05em;">Active</th>
             <th style="padding:.9rem 1rem; border-bottom:1px solid #e2e8f0; font-size:.75rem; text-transform:uppercase; letter-spacing:.05em;">Actions</th>
         </tr>
     </thead>
@@ -27,15 +28,27 @@
             <td style="padding:1rem; border-bottom:1px solid #f1f5f9;">{{ prop.location }}</td>
             <td style="padding:1rem; border-bottom:1px solid #f1f5f9; white-space:nowrap;">{{ prop.price | currency:'KES ':'symbol':'1.0-0' }}</td>
             <td style="padding:1rem; border-bottom:1px solid #f1f5f9;"><strong style="display:inline-block; padding:.3rem .6rem; border-radius:999px; background:#eff6ff; color:#1d4ed8; font-size:.8rem;">{{ prop.status }}</strong></td>
+            <td style="padding:1rem; border-bottom:1px solid #f1f5f9;">
+                @if (prop.is_active ?? true) {
+                <strong style="display:inline-block; padding:.3rem .6rem; border-radius:999px; background:#edf7f1; color:#1e7e52; font-size:.8rem;">Active</strong>
+                } @else {
+                <strong style="display:inline-block; padding:.3rem .6rem; border-radius:999px; background:#f1f5f9; color:#64748b; font-size:.8rem;">Inactive</strong>
+                }
+            </td>
             <td style="padding:1rem; border-bottom:1px solid #f1f5f9; white-space:nowrap;">
                 <a [routerLink]="['/workspace/edit', prop.id]" style="color:#2563eb; font-weight:600; text-decoration:none;">Edit & Photos</a>
-                @if (prop.status !== 'ARCHIVED') {
-                <button (click)="onArchive(prop.id)" style="margin-left:.75rem; padding:.45rem .7rem; border:1px solid #fecaca; border-radius:.4rem; background:#fff; color:#b91c1c; font:inherit; font-size:.875rem; cursor:pointer;">Archive</button>
-                }
+                <button (click)="onActivate(prop.id)" [disabled]="prop.status === 'ACTIVE'"
+                    [style.opacity]="prop.status === 'ACTIVE' ? .5 : 1"
+                    [style.cursor]="prop.status === 'ACTIVE' ? 'not-allowed' : 'pointer'"
+                    style="margin-left:.75rem; padding:.45rem .7rem; border:1px solid #bbf7d0; border-radius:.4rem; background:#fff; color:#15803d; font:inherit; font-size:.875rem;">Activate</button>
+                <button (click)="onArchive(prop.id)" [disabled]="prop.status === 'ARCHIVED'"
+                    [style.opacity]="prop.status === 'ARCHIVED' ? .5 : 1"
+                    [style.cursor]="prop.status === 'ARCHIVED' ? 'not-allowed' : 'pointer'"
+                    style="margin-left:.75rem; padding:.45rem .7rem; border:1px solid #fecaca; border-radius:.4rem; background:#fff; color:#b91c1c; font:inherit; font-size:.875rem;">Archive</button>
             </td>
         </tr>
         } @empty {
-        <tr><td colspan="5" style="padding:2rem 1rem; text-align:center; color:#64748b;">No properties found. Click "+ Add New Property" to
+        <tr><td colspan="6" style="padding:2rem 1rem; text-align:center; color:#64748b;">No properties found. Click "+ Add New Property" to
                 create one.</td></tr>
         }
     </tbody>

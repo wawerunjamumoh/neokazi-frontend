@@ -85,11 +85,25 @@ export interface ManagedProperty {
     id: string;
     title: string;
     description?: string;
-    location: string;
+    location?: string;
     price: number;
-    status: 'ACTIVE' | 'DRAFT' | 'ARCHIVED';
-    propertyTypeId: string;
+    status?: 'ACTIVE' | 'DRAFT' | 'ARCHIVED';
+    is_active?: boolean;
+    property_type_id?: string;
+    propertyTypeId?: string;
     propertyType?: PropertyType;
+    purpose?: 'RENT' | 'SALE';
+    currency?: string;
+    county?: string;
+    town?: string;
+    area?: string | null;
+    address?: string | null;
+    bedrooms?: number | null;
+    bathrooms?: number | null;
+    size_value?: string | number | null;
+    size_unit?: string | null;
+    availability_status?: 'AVAILABLE' | 'UNAVAILABLE';
+    publication_status?: 'DRAFT' | 'PUBLISHED' | 'ARCHIVED';
     images?: PropertyImage[];
     assignedAgents?: { id: string; name: string; email: string }[];
 }
@@ -111,7 +125,9 @@ export interface CreatePropertyDto {
     size_unit: string | null;
     availability_status: 'AVAILABLE' | 'UNAVAILABLE';
     publication_status: 'DRAFT' | 'PUBLISHED' | 'ARCHIVED';
+    // is_active: boolean;
 }
+
 
 export interface PropertyCreateResponse {
     id?: string;

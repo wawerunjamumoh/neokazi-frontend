@@ -21,4 +21,10 @@ export class MyProperties implements OnInit {
       this.propertyService.archive(id).subscribe();
     }
   }
+
+  onActivate(id: string) {
+    if (confirm('Activate this property listing?')) {
+      this.propertyService.activate(id).subscribe();
+    }
+  }
 }

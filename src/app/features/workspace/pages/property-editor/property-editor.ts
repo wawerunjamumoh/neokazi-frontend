@@ -4,7 +4,9 @@ import { Router, RouterLink } from '@angular/router';
 import { PropertyService } from '../../services/property';
 import { ImageUploadService } from '../../services/image-upload';
 import { DiscoveryService } from '../../../public-browse/services/discovery';
-import { PropertyCreateResponse, PropertyImage } from '../../../../core/models/property.model';
+import { PropertyImage } from '../../../../core/models/property.model';
+
+type Purpose = 'RENT' | 'SALE';
 
 @Component({
   selector: 'app-property-editor',
@@ -24,6 +26,8 @@ export class PropertyEditor implements OnInit {
 
   images = signal<PropertyImage[]>([]);
   isSaving = signal(false);
+  saveError = signal<string | null>(null);
+  saveSuccess = signal<string | null>(null);
   isUploading = signal(false);
   uploadError = signal<string | null>(null);
   uploadSuccess = signal<string | null>(null);
@@ -34,9 +38,9 @@ export class PropertyEditor implements OnInit {
     property_type_id: ['', Validators.required],
     title: ['', [Validators.required, Validators.maxLength(180)]],
     description: ['', Validators.required],
-    purpose: ['RENT' as 'RENT' | 'SALE', Validators.required],
+    purpose: ['RENT' as Purpose, Validators.required],
     price: [0, [Validators.required, Validators.min(1)]],
-    currency: ['KES' as 'KES', Validators.required],
+    currency: ['KES' as const, Validators.required],
     county: ['', Validators.required],
     town: ['', Validators.required],
     area: [''],
@@ -46,7 +50,8 @@ export class PropertyEditor implements OnInit {
     size_value: [''],
     size_unit: ['sqm'],
     availability_status: ['AVAILABLE' as 'AVAILABLE' | 'UNAVAILABLE', Validators.required],
-    publication_status: ['DRAFT' as 'DRAFT' | 'PUBLISHED' | 'ARCHIVED', Validators.required]
+    publication_status: ['DRAFT' as 'DRAFT' | 'PUBLISHED' | 'ARCHIVED', Validators.required],
+    // is_active: [true]
   });
 
   ngOnInit() {
@@ -57,12 +62,32 @@ export class PropertyEditor implements OnInit {
 
     const propertyId = this.id();
     if (propertyId) {
+      // A freshly created property lands here; tell the user creation succeeded and photos are next.
+      if (typeof window !== 'undefined' && window.history.state?.created) {
+        this.saveSuccess.set('Property created. Add its photos below to complete the listing.');
+      }
+
       this.propertyService.getById(propertyId).subscribe((prop) => {
+        const locationParts = this.locationParts(prop.location);
+
         this.form.patchValue({
-          property_type_id: prop.propertyTypeId || prop.propertyType?.id || '',
-          title: prop.title,
-          description: prop.description || '',
-          price: prop.price
+          property_type_id: prop.property_type_id || prop.propertyTypeId || prop.propertyType?.id || '',
+          title: prop.title ?? '',
+          description: prop.description ?? '',
+          purpose: prop.purpose ?? 'RENT',
+          price: prop.price ?? 0,
+          currency: 'KES',
+          county: prop.county ?? locationParts.county,
+          town: prop.town ?? locationParts.town,
+          area: prop.area ?? '',
+          address: prop.address ?? '',
+          bedrooms: prop.bedrooms ?? null,
+          bathrooms: prop.bathrooms ?? null,
+          size_value: prop.size_value == null ? '' : String(prop.size_value),
+          size_unit: prop.size_unit ?? 'sqm',
+          availability_status: prop.availability_status ?? 'AVAILABLE',
+          publication_status: prop.publication_status ?? 'DRAFT',
+          // is_active: prop.is_active ?? true
         });
       });
 
@@ -71,8 +96,10 @@ export class PropertyEditor implements OnInit {
   }
 
   onSave() {
-    if (this.form.invalid) return;
+    if (this.form.invalid || this.isSaving()) return;
     this.isSaving.set(true);
+    this.saveError.set(null);
+    this.saveSuccess.set(null);
 
     const formValue = this.form.getRawValue();
     const payload = {
@@ -82,35 +109,105 @@ export class PropertyEditor implements OnInit {
       bedrooms: formValue.bedrooms === null ? null : Number(formValue.bedrooms),
       bathrooms: formValue.bathrooms === null ? null : Number(formValue.bathrooms),
       size_value: formValue.size_value.trim() || null,
-      size_unit: formValue.size_unit.trim() || null,
-      publication_status: 'DRAFT' as const
+      size_unit: formValue.size_unit.trim() || null
     };
     const propertyId = this.id();
 
     if (propertyId) {
       this.propertyService.update(propertyId, payload).subscribe({
-        next: () => this.isSaving.set(false),
-        error: () => this.isSaving.set(false)
+        next: () => {
+          this.isSaving.set(false);
+          this.saveSuccess.set('Property details saved.');
+        },
+        error: (error) => {
+          this.isSaving.set(false);
+          this.saveError.set(this.serverMessage(error, 'Could not save the property. Please try again.'));
+        }
       });
     } else {
       // Create property first, then redirect to its edit route so photos can be uploaded
       this.propertyService.create(payload).subscribe({
-        next: (created) => {
-          this.isSaving.set(false);
-          const createdId = this.createdPropertyId(created);
-          if (!createdId) {
-            console.error('Property was created, but the response did not include an id.', created);
+        next: (response) => {
+          const createdId = this.createdPropertyId(response.body)
+            ?? this.idFromLocationHeader(response.headers.get('Location'));
+          if (createdId) {
+            this.goToPhotoStep(createdId);
             return;
           }
-          this.router.navigate(['/workspace/edit', createdId], { replaceUrl: true });
+          // No id in the 201 response: look the new property up in the list instead.
+          this.propertyService.findIdByTitle(formValue.title, formValue.price).subscribe({
+            next: (fallbackId) => {
+              if (fallbackId) {
+                this.goToPhotoStep(fallbackId);
+                return;
+              }
+              this.isSaving.set(false);
+              this.saveError.set(
+                'The property was created, but its ID was missing from the response, so photos cannot be uploaded yet. Refresh the workspace to find it.'
+              );
+            },
+            error: () => {
+              this.isSaving.set(false);
+              this.saveError.set(
+                'The property was created, but its ID could not be confirmed, so photos cannot be uploaded yet. Refresh the workspace to find it.'
+              );
+            }
+          });
         },
-        error: () => this.isSaving.set(false)
+        error: (error) => {
+          this.isSaving.set(false);
+          this.saveError.set(this.serverMessage(error, 'Could not create the property. Please try again.'));
+        }
       });
     }
   }
 
-  private createdPropertyId(created: PropertyCreateResponse): string | null {
-    return created.id ?? created.data?.id ?? created.property?.id ?? null;
+  private serverMessage(error: unknown, fallback: string): string {
+    const body = (error as { error?: { message?: unknown; error?: unknown } })?.error;
+    const message = body?.message ?? body?.error ?? (error as { message?: unknown })?.message;
+    if (Array.isArray(message)) {
+      const joined = message.filter((part) => typeof part === 'string').join(' ');
+      if (joined) return joined;
+    }
+    return typeof message === 'string' && message.trim() ? message : fallback;
+  }
+
+  /** Fills county/town from the list's "area, town, county" location string when the detail response omits them. */
+  private locationParts(location?: string): { town: string; county: string } {
+    const parts = (location ?? '').split(',').map((part) => part.trim()).filter(Boolean);
+    return {
+      town: parts.length >= 2 ? parts[parts.length - 2] : '',
+      county: parts.length >= 2 ? parts[parts.length - 1] : ''
+    };
+  }
+
+  private goToPhotoStep(propertyId: string) {
+    this.isSaving.set(false);
+    this.router.navigate(['/workspace/edit', propertyId], { replaceUrl: true, state: { created: true } });
+  }
+
+  private createdPropertyId(created: unknown): string | null {
+    const body = (created ?? {}) as Record<string, unknown>;
+    const data = (body['data'] ?? {}) as Record<string, unknown>;
+    const property = (body['property'] ?? data['property'] ?? {}) as Record<string, unknown>;
+    const candidates = [
+      body['id'],
+      body['property_id'],
+      body['propertyId'],
+      data['id'],
+      data['property_id'],
+      data['propertyId'],
+      property['id'],
+      property['property_id'],
+      property['propertyId']
+    ];
+    return candidates.find((candidate): candidate is string => typeof candidate === 'string' && candidate.length > 0) ?? null;
+  }
+
+  private idFromLocationHeader(location: string | null): string | null {
+    if (!location) return null;
+    const segments = location.split('?')[0].split('/').filter(Boolean);
+    return segments.at(-1) ?? null;
   }
 
   onFileSelected(event: Event) {

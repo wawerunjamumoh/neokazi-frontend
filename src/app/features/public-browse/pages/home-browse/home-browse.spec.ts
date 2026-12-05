@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideTestProviders } from '../../../../testing/testing-providers';
 import { HomeBrowse } from './home-browse';
 
 describe('HomeBrowse', () => {
@@ -7,6 +8,7 @@ describe('HomeBrowse', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
+      providers: [provideTestProviders()],
       imports: [HomeBrowse],
     }).compileComponents();
 

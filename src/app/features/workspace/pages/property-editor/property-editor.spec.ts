@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideTestProviders } from '../../../../testing/testing-providers';
 import { PropertyEditor } from './property-editor';
 
 describe('PropertyEditor', () => {
@@ -7,6 +8,7 @@ describe('PropertyEditor', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
+      providers: [provideTestProviders()],
       imports: [PropertyEditor],
     }).compileComponents();
 

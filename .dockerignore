@@ -1,0 +1,29 @@
+# Dependencies and build output are produced inside the image
+node_modules
+dist
+.angular
+
+# Version control and local tooling
+.git
+.gitignore
+.github
+.vscode
+.idea
+
+# Tests, e2e and reports
+e2e
+playwright
+playwright-report
+test-results
+playwright.config.ts
+playwright-ct.config.ts
+
+# Docs and local env files
+*.md
+.env
+.env.*
+.DS_Store
+
+# Docker files themselves
+Dockerfile
+.dockerignore

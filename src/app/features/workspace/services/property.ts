@@ -1,7 +1,7 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { tap } from 'rxjs';
-import { environment } from '../../../../environments/environment.development';
+import { map, tap } from 'rxjs';
+import { environment } from '../../../../environments/environment';
 import { CreatePropertyDto, ManagedProperty, PropertyCreateResponse } from '../../../core/models/property.model';
 
 @Injectable({ providedIn: 'root' })
@@ -29,7 +29,16 @@ export class PropertyService {
     }
 
     create(payload: CreatePropertyDto) {
-        return this.http.post<PropertyCreateResponse>(`${this.apiUrl}/`, payload);
+        // The API documents a 201 without a guaranteed body, so keep headers too.
+        return this.http.post<PropertyCreateResponse>(this.apiUrl, payload, { observe: 'response' });
+    }
+
+    /** Fallback lookup for when the create response carries no property id. */
+    findIdByTitle(title: string, price: number) {
+        return this.http.get<ManagedProperty[]>(this.apiUrl).pipe(
+            map((list) => (Array.isArray(list) ? list : [])),
+            map((list) => list.filter((p) => p.title === title && Number(p.price) === Number(price)).at(-1)?.id ?? null)
+        );
     }
 
     update(id: string, payload: Partial<CreatePropertyDto>) {
@@ -45,6 +54,16 @@ export class PropertyService {
             tap(() =>
                 this._properties.update((list) =>
                     list.map((p) => (p.id === id ? { ...p, status: 'ARCHIVED' } : p))
+                )
+            )
+        );
+    }
+
+    activate(id: string) {
+        return this.http.post<ManagedProperty>(`${this.apiUrl}/${id}/activate`, {}).pipe(
+            tap(() =>
+                this._properties.update((list) =>
+                    list.map((p) => (p.id === id ? { ...p, status: 'ACTIVE' } : p))
                 )
             )
         );

@@ -1,0 +1,75 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: Lint, test and build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Unit tests
+        run: npm test -- --watch=false
+
+      - name: Production build
+        run: npm run build -- --configuration production
+
+  container:
+    name: Build and smoke-test image
+    runs-on: ubuntu-latest
+    needs: quality
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Build image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          load: true
+          tags: neokazi-frontend:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Start container and check /health
+        run: |
+          docker run -d --name ci-app -p 4000:4000 neokazi-frontend:ci
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:4000/health > /dev/null; then
+              echo "Health check passed"
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "Health check failed"
+          docker logs ci-app
+          exit 1
+
+      - name: Check the app renders server-side
+        run: |
+          status=$(curl -s -o /tmp/page.html -w "%{http_code}" http://127.0.0.1:4000/)
+          test "$status" = "200"
+          grep -q "<app-root" /tmp/page.html
+          grep -q "Verified Real Estate Marketplace" /tmp/page.html
+
+      - if: always()
+        run: docker rm -f ci-app || true

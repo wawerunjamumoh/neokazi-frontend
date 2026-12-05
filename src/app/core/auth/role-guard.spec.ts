@@ -1,16 +1,45 @@
 import { TestBed } from '@angular/core/testing';
-import { CanActivateFn } from '@angular/router';
+import { provideRouter, Route, UrlTree } from '@angular/router';
 import { roleGuard } from './role-guard';
+import { AuthService } from './auth.service';
 
 describe('roleGuard', () => {
-  const executeGuard: CanActivateFn = (...guardParameters) =>
-    TestBed.runInInjectionContext(() => roleGuard(...guardParameters));
+  const route = { data: { roles: ['ADMIN'] } } as Route;
 
-  beforeEach(() => {
-    TestBed.configureTestingModule({});
+  function runGuard(auth: { isAuthenticated: boolean; userRole: string | null }) {
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([]),
+        {
+          provide: AuthService,
+          useValue: {
+            isAuthenticated: () => auth.isAuthenticated,
+            userRole: () => auth.userRole,
+          },
+        },
+      ],
+    });
+
+    const snapshot = {} as Parameters<typeof roleGuard>[2];
+    return TestBed.runInInjectionContext(() => roleGuard(route, [], snapshot));
+  }
+
+  it('redirects anonymous visitors to /login', () => {
+    const result = runGuard({ isAuthenticated: false, userRole: null });
+    expect((result as UrlTree).toString()).toBe('/login');
   });
 
-  it('should be created', () => {
-    expect(executeGuard).toBeTruthy();
+  it('redirects authenticated users without a role to /login', () => {
+    const result = runGuard({ isAuthenticated: true, userRole: null });
+    expect((result as UrlTree).toString()).toBe('/login');
+  });
+
+  it('redirects users whose role is not allowed to /unauthorized', () => {
+    const result = runGuard({ isAuthenticated: true, userRole: 'AGENT' });
+    expect((result as UrlTree).toString()).toBe('/unauthorized');
+  });
+
+  it('allows users with an allowed role', () => {
+    expect(runGuard({ isAuthenticated: true, userRole: 'ADMIN' })).toBe(true);
   });
 });

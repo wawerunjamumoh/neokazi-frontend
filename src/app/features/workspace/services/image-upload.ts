@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { of, switchMap } from 'rxjs';
-import { environment } from '../../../../environments/environment.development';
+import { environment } from '../../../../environments/environment';
 import { PropertyImage, UploadUrlResponse, ImageConfirmResponse } from '../../../core/models/property.model';
 
 @Injectable({ providedIn: 'root' })

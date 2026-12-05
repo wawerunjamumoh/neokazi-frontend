@@ -17,6 +17,7 @@ export const routes: Routes = [
     {
         path: 'properties/:id',
         loadComponent: () => import('./features/public-browse/pages/listing-detail/listing-detail').then(m => m.ListingDetail),
+        title: 'Property details — Neo Kazi Services',
     },
 
     // Public Informational & Legal Pages
@@ -62,6 +63,11 @@ export const routes: Routes = [
         component: RegisterComponent,
         title: 'New Account',
     },
+    {
+        path: 'unauthorized',
+        loadComponent: () => import('./features/auth/unauthorized/unauthorized').then(m => m.Unauthorized),
+        title: 'Access denied — Neo Kazi Services',
+    },
 
     // Agent & Admin Workspace
     {
@@ -73,14 +79,17 @@ export const routes: Routes = [
             {
                 path: '',
                 loadComponent: () => import('./features/workspace/pages/my-properties/my-properties').then(m => m.MyProperties),
+                title: 'My properties — Neo Kazi Workspace',
             },
             {
                 path: 'new',
                 loadComponent: () => import('./features/workspace/pages/property-editor/property-editor').then(m => m.PropertyEditor),
+                title: 'New property — Neo Kazi Workspace',
             },
             {
                 path: 'edit/:id',
                 loadComponent: () => import('./features/workspace/pages/property-editor/property-editor').then(m => m.PropertyEditor),
+                title: 'Edit property — Neo Kazi Workspace',
             },
         ],
     },
@@ -97,14 +106,17 @@ export const routes: Routes = [
             {
                 path: 'overview',
                 loadComponent: () => import('./features/admin-console/pages/overview/overview').then(m => m.Overview),
+                title: 'Overview — Neo Kazi Admin',
             },
             {
                 path: 'users',
                 loadComponent: () => import('./features/admin-console/pages/users-manage/users-manage').then(m => m.UsersManage),
+                title: 'Users — Neo Kazi Admin',
             },
             {
                 path: 'types',
                 loadComponent: () => import('./features/admin-console/pages/property-types-manage/property-types-manage').then(m => m.PropertyTypesManage),
+                title: 'Property types — Neo Kazi Admin',
             },
             {
                 path: 'company-profile',
@@ -114,10 +126,15 @@ export const routes: Routes = [
             {
                 path: 'logs',
                 loadComponent: () => import('./features/admin-console/pages/audit-logs/audit-logs').then(m => m.AuditLogs),
+                title: 'Audit logs — Neo Kazi Admin',
             },
         ],
     },
 
     // Fallback for unknown URLs
-    { path: '**', redirectTo: '' },
+    {
+        path: '**',
+        loadComponent: () => import('./features/public-browse/pages/not-found/not-found').then(m => m.NotFound),
+        title: 'Page not found — Neo Kazi Services',
+    },
 ];

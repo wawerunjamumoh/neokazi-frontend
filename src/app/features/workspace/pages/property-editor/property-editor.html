@@ -17,6 +17,13 @@
                 <p>Fields marked with <span>*</span> are required.</p>
             </div>
 
+            @if (saveError()) {
+            <p class="form-error" role="alert">{{ saveError() }}</p>
+            }
+            @if (saveSuccess()) {
+            <p class="form-success" role="status">✓ {{ saveSuccess() }}</p>
+            }
+
             <form [formGroup]="form" (ngSubmit)="onSave()" novalidate>
                 <div class="form-grid">
                     <div class="form-field field-full">
@@ -130,6 +137,12 @@
                             <option value="hectare">hectare</option>
                         </select>
                     </div>
+
+                    <!-- <label class="form-field field-full checkbox-field">
+                        <input id="is-active" type="checkbox"
+                            formControlName="is_active" />
+                        <span>Active property</span>
+                    </label> -->
                 </div>
 
                 <div class="form-actions">

@@ -1,8 +1,9 @@
-import { Injectable, inject, signal, computed } from '@angular/core';
+import { Injectable, inject, signal, computed, PLATFORM_ID } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
-import { tap, switchMap, catchError, map, of } from 'rxjs';
-import { environment } from '../../../environments/environment.development';
+import { tap, switchMap, catchError, map, of, throwError, timeout, finalize, shareReplay, Observable } from 'rxjs';
+import { environment } from '../../../environments/environment';
 import { AuthResponse, LoginRequest, RegisterUserRequest, User } from '../models/auth.model';
 
 @Injectable({ providedIn: 'root' })
@@ -19,8 +20,18 @@ export class AuthService {
     readonly isAuthenticated = computed(() => this._currentUser() !== null);
     readonly userRole = computed(() => this._currentUser()?.role ?? null);
 
+    /** Shared in-flight refresh so concurrent 401s only rotate the token once. */
+    private refreshInFlight: Observable<AuthResponse> | null = null;
+
+    private readonly platformId = inject(PLATFORM_ID);
+
+    /** localStorage is unavailable while server-rendering; callers degrade to null. */
+    private get storage(): Storage | null {
+        return isPlatformBrowser(this.platformId) ? localStorage : null;
+    }
+
     getToken(): string | null {
-        return localStorage.getItem('access_token');
+        return this.storage?.getItem('access_token') ?? null;
     }
 
     private setTokens(res: AuthResponse) {
@@ -31,9 +42,9 @@ export class AuthService {
             throw new Error('Authentication response did not include an access token.');
         }
 
-        localStorage.setItem('access_token', accessToken);
+        this.storage?.setItem('access_token', accessToken);
         if (refreshToken) {
-            localStorage.setItem('refresh_token', refreshToken);
+            this.storage?.setItem('refresh_token', refreshToken);
         }
     }
 
@@ -74,8 +85,19 @@ export class AuthService {
     fetchMe() {
         if (!this.getToken()) return of(null);
 
+        // Never block app bootstrap for long: a cold backend should not hold the
+        // first paint hostage. Fall back to the claims inside the access token.
         return this.fetchUserProfile().pipe(
+            timeout({ first: 5000 }),
             catchError(() => {
+                const token = this.getToken();
+                const fromToken = token ? this.userFromToken(token) : null;
+
+                if (fromToken) {
+                    this._currentUser.set(fromToken);
+                    return of(fromToken);
+                }
+
                 this.clearSession();
                 return of(null);
             })
@@ -120,24 +142,50 @@ export class AuthService {
         }
     }
 
-    refreshToken() {
-        const refreshToken = localStorage.getItem('refresh_token');
-        return this.http.post<AuthResponse>(`${this.apiUrl}/refresh`, { refreshToken }).pipe(
-            tap(res => this.setTokens(res))
-        );
+    /**
+     * Refreshes the access token, sharing one request between every caller.
+     * Without this, a page that fires several requests with an expired token
+     * triggers one refresh per failed request, which can invalidate its own
+     * rotating refresh token.
+     */
+    refreshToken(): Observable<AuthResponse> {
+        if (this.refreshInFlight) {
+            return this.refreshInFlight;
+        }
+
+        const refreshToken = this.storage?.getItem('refresh_token');
+        if (!refreshToken) {
+            return throwError(() => new Error('No refresh token available.'));
+        }
+
+        this.refreshInFlight = this.http
+            .post<AuthResponse>(`${this.apiUrl}/refresh`, { refreshToken })
+            .pipe(
+                tap(res => this.setTokens(res)),
+                finalize(() => (this.refreshInFlight = null)),
+                shareReplay({ bufferSize: 1, refCount: false })
+            );
+
+        return this.refreshInFlight;
     }
 
+    /** Clears the session and returns to the public site. */
     logout() {
         this.http.post(`${this.apiUrl}/logout`, {}).subscribe({
             complete: () => this.clearSession(),
             error: () => this.clearSession()
         });
+        this.router.navigate(['/']);
     }
 
+    /**
+     * Drops the tokens and the current user without navigating. Navigation is the
+     * caller's decision: a background 401 should not yank the user out of a form.
+     */
     clearSession() {
-        localStorage.removeItem('access_token');
-        localStorage.removeItem('refresh_token');
+        this.storage?.removeItem('access_token');
+        this.storage?.removeItem('refresh_token');
         this._currentUser.set(null);
-        this.router.navigate(['/']);
+        this.refreshInFlight = null;
     }
 }

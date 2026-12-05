@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideTestProviders } from '../../../../testing/testing-providers';
 import { UsersManage } from './users-manage';
 
 describe('UsersManage', () => {
@@ -7,6 +8,7 @@ describe('UsersManage', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
+      providers: [provideTestProviders()],
       imports: [UsersManage],
     }).compileComponents();
 
