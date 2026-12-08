@@ -1,5 +1,6 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
+import { finalize } from 'rxjs';
 import { AdminService } from '../../services/admin';
 import { ActivityLog } from '../../../../core/models/admin.model';
 
@@ -23,7 +24,7 @@ export class AuditLogs implements OnInit {
 
     return this.admin.logs().filter((log) =>
       this.actorName(log).toLowerCase().includes(query)
-      || log.action.toLowerCase().includes(query)
+      || (log.action ?? '').toLowerCase().includes(query)
       || (log.resource ?? '').toLowerCase().includes(query)
     );
   });
@@ -37,8 +38,12 @@ export class AuditLogs implements OnInit {
     this.isLoading.set(true);
     this.errorMessage.set(null);
 
-    this.admin.loadActivityLogs(page, this.limit);
-    queueMicrotask(() => this.isLoading.set(false));
+    this.admin
+      .loadActivityLogs(page, this.limit)
+      .pipe(finalize(() => this.isLoading.set(false)))
+      .subscribe({
+        error: () => this.errorMessage.set('Unable to load activity logs. Please try again.'),
+      });
   }
 
   actorName(log: ActivityLog): string {
@@ -88,6 +93,7 @@ export class AuditLogs implements OnInit {
     link.href = url;
     link.download = `audit-logs-page-${this.page()}.csv`;
     link.click();
-    URL.revokeObjectURL(url);
+    // Revoking synchronously can cancel the download in Firefox/Safari.
+    setTimeout(() => URL.revokeObjectURL(url));
   }
 }

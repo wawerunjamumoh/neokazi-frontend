@@ -13,7 +13,7 @@
 <article class="detail-view">
     <h1>{{ prop.title }}</h1>
     <p>{{ prop.area ? prop.area + ', ' : '' }}{{ prop.town }}, {{ prop.county }}
-        • {{ prop.propertyType.name }}</p>
+        • {{ prop.propertyType?.name || 'Property' }}</p>
     <h2>{{ prop.price | currency:prop.currency:'symbol':'1.0-0' }}</h2>
 
     <div class="detail-actions">

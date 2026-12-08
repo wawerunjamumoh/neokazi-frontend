@@ -54,6 +54,22 @@ ng e2e
 
 Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
 
+## Running with Docker
+
+The app is served by its own Node/Express SSR server in the container, which
+exposes `GET /health`. The production image builds `API_URL` into the bundle.
+
+```bash
+cp .env.example .env   # set API_URL (and HOST_PORT / IMAGE_TAG if needed)
+docker compose up -d --build
+docker compose ps      # wait for the container to report healthy
+curl http://127.0.0.1:4000/health
+```
+
+The port is published on `127.0.0.1` so it should sit behind a host reverse proxy
+that terminates TLS. Subsequent code changes need `docker compose build` to
+produce a new image; `docker compose up` alone reuses the existing one.
+
 ## Additional Resources
 
 For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.

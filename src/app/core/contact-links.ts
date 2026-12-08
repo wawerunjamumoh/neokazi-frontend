@@ -34,11 +34,11 @@ export function toWhatsAppPhone(value: string | null | undefined): string | null
 
 /** Resolves a phone/email/WhatsApp channel into the right scheme. */
 export function resolveDirectContactUrl(
-    platform: string,
+    platform: string | null | undefined,
     handle: string | null | undefined,
     url: string | null | undefined
 ): string | null {
-    const key = platform.toLowerCase();
+    const key = (platform ?? '').toLowerCase();
     const value = (url || handle || '').trim();
     if (!value) return null;
 
@@ -72,7 +72,7 @@ export function resolveSocialUrl(
     if (/^https?:\/\//i.test(raw)) return raw;
     if (/^mailto:|^tel:/i.test(raw)) return raw;
 
-    const key = platform.toLowerCase();
+    const key = (platform ?? '').toLowerCase();
     const host = SOCIAL_HOSTS[key];
     const handleText = (handle || '').trim().replace(/^@/, '');
 
@@ -90,11 +90,11 @@ export function resolveSocialUrl(
 
 /** Human-readable label for a direct contact (the number/address, not the brand). */
 export function directContactLabel(
-    platform: string,
+    platform: string | null | undefined,
     handle: string | null | undefined,
     url: string | null | undefined
 ): string {
-    const key = platform.toLowerCase();
+    const key = (platform ?? '').toLowerCase();
     const value = (url || handle || '').trim();
 
     if (key === 'whatsapp' || key === 'phone') {

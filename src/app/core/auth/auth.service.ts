@@ -5,6 +5,10 @@ import { Router } from '@angular/router';
 import { tap, switchMap, catchError, map, of, throwError, timeout, finalize, shareReplay, Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { AuthResponse, LoginRequest, RegisterUserRequest, UpdateProfileRequest, User } from '../models/auth.model';
+import { asRecord } from '../api-shape';
+
+const NO_ROLE_MESSAGE =
+    'Sign-in succeeded, but your account has no role assigned yet. Ask an administrator to set your role.';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
@@ -63,15 +67,19 @@ export class AuthService {
                 return this.fetchUserProfile().pipe(
                     switchMap((user) => {
                         if (user?.role) return of(user);
-
-                        const tokenUser = this.userFromToken(token);
-                        if (tokenUser) this._currentUser.set(tokenUser);
-                        return of(tokenUser);
+                        return throwError(() => new Error(NO_ROLE_MESSAGE));
                     }),
-                    catchError(() => {
+                    catchError((error) => {
                         const tokenUser = this.userFromToken(token);
-                        if (tokenUser) this._currentUser.set(tokenUser);
-                        return of(tokenUser);
+                        if (tokenUser) {
+                            this._currentUser.set(tokenUser);
+                            return of(tokenUser);
+                        }
+
+                        // Keeping the tokens would leave the app thinking it is
+                        // signed in while every guarded route stays unreachable.
+                        this.clearSession();
+                        return throwError(() => error);
                     })
                 );
             })
@@ -91,19 +99,16 @@ export class AuthService {
 
         const usersUrl = `${environment.apiUrl}/users`;
 
-        return this.http.patch<User | { user: User }>(`${usersUrl}/${current.id}`, payload).pipe(
-            // The admin console updates users through /users/:id. If that route is
-            // restricted to admins, fall back to the self-service alias.
-            catchError((error) => {
-                const status = (error as { status?: number }).status;
-                if (status === 403 || status === 404) {
-                    return this.http.patch<User | { user: User }>(`${usersUrl}/me`, payload);
-                }
-                return throwError(() => error);
+        // There is no /users/me endpoint; PATCH /users/:id is the only route.
+        return this.http.patch<unknown>(`${usersUrl}/${current.id}`, payload).pipe(
+            map((res): User => {
+                const record = asRecord(res);
+                if (record && 'user' in record && record['user']) return record['user'] as User;
+                if (record && 'data' in record && record['data']) return record['data'] as User;
+                return (record ?? res) as User;
             }),
-            map((res): User => ('user' in res && res.user ? res.user : (res as User))),
             // Some responses omit untouched fields, so keep the local copy intact.
-            map((updated): User => ({ ...current, ...payload, ...updated })),
+            map((updated): User => ({ ...current, ...payload, ...(updated ?? {}) })),
             tap((user) => this._currentUser.set(user))
         );
     }
@@ -115,24 +120,32 @@ export class AuthService {
         // first paint hostage. Fall back to the claims inside the access token.
         return this.fetchUserProfile().pipe(
             timeout({ first: 5000 }),
-            catchError(() => {
+            catchError((error) => {
+                const status = (error as { status?: number }).status;
                 const token = this.getToken();
                 const fromToken = token ? this.userFromToken(token) : null;
 
-                if (fromToken) {
-                    this._currentUser.set(fromToken);
-                    return of(fromToken);
+                // Only an auth rejection ends the session. A timeout, a 5xx or
+                // an offline backend must not sign a valid user out.
+                if (status === 401 || status === 403) {
+                    this.clearSession();
+                    return of(null);
                 }
 
-                this.clearSession();
-                return of(null);
+                if (fromToken) this._currentUser.set(fromToken);
+                return of(fromToken);
             })
         );
     }
 
     private fetchUserProfile() {
-        return this.http.get<User | { user: User }>(`${this.apiUrl}/me`).pipe(
-            map((res): User => ('user' in res && res.user ? res.user : (res as User))),
+        return this.http.get<unknown>(`${this.apiUrl}/me`).pipe(
+            map((res): User => {
+                const record = asRecord(res);
+                if (record && 'user' in record && record['user']) return record['user'] as User;
+                if (record && 'data' in record && record['data']) return record['data'] as User;
+                return (record ?? res) as User;
+            }),
             tap((user) => this._currentUser.set(user))
         );
     }
@@ -197,10 +210,13 @@ export class AuthService {
 
     /** Clears the session and returns to the public site. */
     logout() {
-        this.http.post(`${this.apiUrl}/logout`, {}).subscribe({
-            complete: () => this.clearSession(),
-            error: () => this.clearSession()
-        });
+        // Subscribe first so the interceptor still sees the access token, then
+        // clear locally: a hanging backend must not leave the UI signed in.
+        this.http
+            .post(`${this.apiUrl}/logout`, {})
+            .pipe(catchError(() => of(null)))
+            .subscribe();
+        this.clearSession();
         this.router.navigate(['/']);
     }
 

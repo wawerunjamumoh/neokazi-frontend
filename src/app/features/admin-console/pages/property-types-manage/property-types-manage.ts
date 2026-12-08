@@ -24,7 +24,7 @@ export class PropertyTypesManage implements OnInit {
     const query = this.searchQuery().trim().toLowerCase();
     if (!query) return this.admin.propertyTypes();
     return this.admin.propertyTypes().filter((type) =>
-      type.name.toLowerCase().includes(query)
+      (type.name ?? '').toLowerCase().includes(query)
       || type.slug?.toLowerCase().includes(query)
     );
   });
@@ -36,7 +36,10 @@ export class PropertyTypesManage implements OnInit {
   });
 
   ngOnInit(): void {
-    this.admin.loadPropertyTypes();
+    this.admin.loadPropertyTypes().subscribe({
+      error: (error) =>
+        this.errorMessage.set(this.readError(error, 'Unable to load property types.')),
+    });
   }
 
   generateSlug(): void {

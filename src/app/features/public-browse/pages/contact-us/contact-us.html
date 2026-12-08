@@ -97,12 +97,12 @@
                         </div>
                         <h3
                             class="font-heading text-h1 text-ink-primary">Message
-                            Received</h3>
+                            Ready to Send</h3>
                         <p
                             class="text-body-default text-ink-secondary max-w-md mx-auto">
-                            Thank you for contacting {{ company?.companyName ||
-                            'Neo Kazi Services' }}. A property specialist will
-                            get back to you shortly.
+                            We opened your messaging app with the message filled
+                            in. Press send there and {{ company?.companyName ||
+                            'Neo Kazi Services' }} will get back to you shortly.
                         </p>
                         <button
                             type="button"
@@ -190,9 +190,9 @@
 
                         <button
                             type="submit"
-                            [disabled]="submitting() || contactForm.invalid"
+                            [disabled]="contactForm.invalid"
                             class="w-full sm:w-auto px-6 py-3 bg-brand-navy hover:bg-brand-navy-hover disabled:opacity-50 disabled:cursor-not-allowed text-white font-heading text-btn rounded-sm transition cursor-pointer">
-                            {{ submitting() ? 'Sending...' : 'Send Message' }}
+                            Send Message
                         </button>
                     </form>
                     }

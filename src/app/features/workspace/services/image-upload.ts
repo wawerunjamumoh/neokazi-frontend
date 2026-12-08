@@ -1,7 +1,8 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { of, switchMap } from 'rxjs';
+import { map, switchMap } from 'rxjs';
 import { environment } from '../../../../environments/environment';
+import { asArray } from '../../../core/api-shape';
 import { PropertyImage, UploadUrlResponse, ImageConfirmResponse } from '../../../core/models/property.model';
 
 @Injectable({ providedIn: 'root' })
@@ -10,14 +11,12 @@ export class ImageUploadService {
     private readonly apiUrl = `${environment.apiUrl}/properties`;
 
     getImages(propertyId: string) {
-        return this.http.get<PropertyImage[] | { data: PropertyImage[] }>(`${this.apiUrl}/${propertyId}/images/`).pipe(
-            switchMap((response) => {
-                const rawImages = Array.isArray(response) ? response : response.data ?? [];
-                const images = rawImages
+        return this.http.get<unknown>(`${this.apiUrl}/${propertyId}/images`).pipe(
+            map((response) =>
+                asArray<PropertyImage>(response, 'data')
                     .map((image) => this.normalizeImage(image))
-                    .sort((a, b) => a.order - b.order);
-                return of(images);
-            })
+                    .sort((a, b) => a.order - b.order)
+            )
         );
     }
 
@@ -72,8 +71,9 @@ export class ImageUploadService {
     }
 
     reorderImages(propertyId: string, orderedImageIds: string[]) {
+        // UpdateImageOrderDto requires `orderedIds`; `imageIds` is rejected with a 400.
         return this.http.patch(`${this.apiUrl}/${propertyId}/images/order`, {
-            imageIds: orderedImageIds
+            orderedIds: orderedImageIds
         });
     }
 

@@ -12,6 +12,20 @@
         </a>
     </header>
 
+    @if (propertyService.loadError()) {
+    <div class="rounded-lg border border-status-danger/30 bg-status-danger/10 px-4 py-3 text-sm font-semibold text-status-danger"
+        role="alert">
+        {{ propertyService.loadError() }}
+    </div>
+    }
+
+    @if (actionError()) {
+    <div class="rounded-lg border border-status-danger/30 bg-status-danger/10 px-4 py-3 text-sm font-semibold text-status-danger"
+        role="alert">
+        {{ actionError() }}
+    </div>
+    }
+
     @if (propertyService.isLoading()) {
     <div class="rounded-lg border border-border-subtle bg-surface-card px-4 py-12 text-center text-sm text-ink-secondary">
         Loading workspace properties...

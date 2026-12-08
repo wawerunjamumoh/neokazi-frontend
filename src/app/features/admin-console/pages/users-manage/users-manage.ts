@@ -1,5 +1,6 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { finalize } from 'rxjs';
 import { AdminService } from '../../services/admin';
 import { User, UserRole } from '../../../../core/models/auth.model';
 
@@ -25,8 +26,8 @@ export class UsersManage implements OnInit {
 
     return this.admin.users().filter((user) => {
       const matchesQuery = !query
-        || user.name.toLowerCase().includes(query)
-        || user.email.toLowerCase().includes(query);
+        || (user.name ?? '').toLowerCase().includes(query)
+        || (user.email ?? '').toLowerCase().includes(query);
       const matchesRole = role === 'ALL' || user.role === role;
       return matchesQuery && matchesRole;
     });
@@ -43,8 +44,12 @@ export class UsersManage implements OnInit {
   loadUsers(): void {
     this.isLoading.set(true);
     this.errorMessage.set(null);
-    this.admin.loadUsers();
-    this.isLoading.set(false);
+    this.admin
+      .loadUsers()
+      .pipe(finalize(() => this.isLoading.set(false)))
+      .subscribe({
+        error: (error) => this.errorMessage.set(this.readError(error, 'Unable to load users.')),
+      });
   }
 
   changeRole(user: User, event: Event): void {

@@ -49,7 +49,8 @@ export class PropertyEditor implements OnInit {
     bathrooms: [null as number | null],
     size_value: [''],
     size_unit: ['sqm'],
-    availability_status: ['AVAILABLE' as 'AVAILABLE' | 'UNAVAILABLE', Validators.required],
+    // CreatePropertyDto accepts AVAILABLE | RENTED | SOLD, not UNAVAILABLE.
+    availability_status: ['AVAILABLE' as 'AVAILABLE' | 'RENTED' | 'SOLD', Validators.required],
     publication_status: ['DRAFT' as 'DRAFT' | 'PUBLISHED' | 'ARCHIVED', Validators.required],
     // is_active: [true]
   });
@@ -221,7 +222,7 @@ export class PropertyEditor implements OnInit {
     this.selectedPreviews().forEach((preview) => URL.revokeObjectURL(preview.url));
     this.selectedFiles.set(files);
     this.selectedPreviews.set(files.map((file) => ({
-      id: crypto.randomUUID(),
+      id: this.newId(),
       url: URL.createObjectURL(file),
       name: file.name
     })));
@@ -286,7 +287,7 @@ export class PropertyEditor implements OnInit {
   private normalizeImage(response: unknown, file: File, existing: PropertyImage[]): PropertyImage[] {
     const value = response as Record<string, unknown>;
     const image = (value['image'] ?? value['data'] ?? value) as Record<string, unknown>;
-    const id = typeof image['id'] === 'string' ? image['id'] : crypto.randomUUID();
+    const id = typeof image['id'] === 'string' ? image['id'] : this.newId();
     const url = typeof image['url'] === 'string'
       ? image['url']
       : typeof image['image_url'] === 'string'
@@ -301,25 +302,42 @@ export class PropertyEditor implements OnInit {
   }
   moveImage(index: number, direction: -1 | 1) {
     const propertyId = this.id();
-    const current = [...this.images()];
+    const previous = this.images();
+    const current = [...previous];
     const targetIndex = index + direction;
 
     if (!propertyId || targetIndex < 0 || targetIndex >= current.length) return;
 
-    // Swap positions
+    // Swap positions optimistically, then roll back if the API rejects it.
     [current[index], current[targetIndex]] = [current[targetIndex], current[index]];
     this.images.set(current);
+    this.uploadError.set(null);
 
     const orderedIds = current.map((img) => img.id);
-    this.imageService.reorderImages(propertyId, orderedIds).subscribe();
+    this.imageService.reorderImages(propertyId, orderedIds).subscribe({
+      error: () => {
+        this.images.set(previous);
+        this.uploadError.set('Could not save the new photo order. Please try again.');
+      }
+    });
   }
 
   onDeleteImage(imageId: string) {
     const propertyId = this.id();
     if (!propertyId) return;
 
-    this.imageService.deleteImage(propertyId, imageId).subscribe(() => {
-      this.images.update((list) => list.filter((img) => img.id !== imageId));
+    this.uploadError.set(null);
+    this.imageService.deleteImage(propertyId, imageId).subscribe({
+      next: () => {
+        this.images.update((list) => list.filter((img) => img.id !== imageId));
+      },
+      error: () => this.uploadError.set('Could not delete that photo. Please try again.')
     });
+  }
+
+  /** crypto.randomUUID() needs a secure context (HTTPS or localhost). */
+  private newId(): string {
+    const uuid = globalThis.crypto?.randomUUID?.();
+    return uuid ?? `tmp-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
   }
 }

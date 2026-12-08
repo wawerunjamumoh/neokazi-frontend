@@ -50,10 +50,18 @@ export class LoginComponent {
       },
       error: (err) => {
         this.isLoading.set(false);
-        const message = err.error?.message;
-        this.errorMessage.set(Array.isArray(message)
-          ? message.join(' ')
-          : message || 'Invalid email/phone or password');
+        const backendMessage = (err as { error?: { message?: unknown } })?.error?.message;
+        const text = Array.isArray(backendMessage)
+          ? backendMessage.join(' ')
+          : backendMessage;
+        // A client-side sign-in failure (e.g. no role) has no HTTP status but
+        // does carry an explanation worth showing.
+        const hasStatus = typeof (err as { status?: unknown })?.status === 'number';
+        const fallback = hasStatus
+          ? 'Invalid email/phone or password'
+          : (err as { message?: string })?.message || 'Unable to sign in. Please try again.';
+
+        this.errorMessage.set(typeof text === 'string' && text.trim() ? text : fallback);
       }
     });
   }

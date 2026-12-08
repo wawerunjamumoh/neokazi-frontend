@@ -3,7 +3,14 @@ import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { CompanyProfileService } from '../../../../common/company-profile/company-profile';
-import { PublicInquiryService, ContactInquiryPayload } from '../../services/public-enquiry.service';
+
+export interface ContactInquiryPayload {
+  fullName: string;
+  email: string;
+  phone: string;
+  subject: string;
+  message: string;
+}
 
 @Component({
   selector: 'app-contact-us',
@@ -14,10 +21,8 @@ import { PublicInquiryService, ContactInquiryPayload } from '../../services/publ
 export class ContactUs implements OnInit {
   private fb = inject(FormBuilder);
   private sanitizer = inject(DomSanitizer);
-  private inquiryService = inject(PublicInquiryService);
   readonly companyService = inject(CompanyProfileService);
 
-  submitting = signal(false);
   submitted = signal(false);
   errorMessage = signal<string | null>(null);
 
@@ -63,21 +68,54 @@ export class ContactUs implements OnInit {
       return;
     }
 
-    this.submitting.set(true);
-    this.errorMessage.set(null);
-
     const payload = this.contactForm.getRawValue() as ContactInquiryPayload;
+    const url = this.handoffUrl(payload);
 
-    this.inquiryService.submitInquiry(payload).subscribe({
-      next: () => {
-        this.submitting.set(false);
-        this.submitted.set(true);
-        this.contactForm.reset({ subject: 'General Inquiry' });
-      },
-      error: () => {
-        this.submitting.set(false);
-        this.errorMessage.set('Unable to send your message right now. Please reach us directly via phone or WhatsApp.');
-      },
-    });
+    if (!url) {
+      this.errorMessage.set(
+        'We could not find a contact channel to send this message. Please reach us using the phone or WhatsApp details on this page.'
+      );
+      return;
+    }
+
+    this.errorMessage.set(null);
+    const opened = window.open(url, '_blank', 'noopener');
+    if (!opened) {
+      // Popup blocked: fall back to navigating in the current tab.
+      window.location.assign(url);
+    }
+
+    this.submitted.set(true);
+    this.contactForm.reset({ subject: 'General Inquiry' });
+  }
+
+  /**
+   * The API exposes no inquiries/contact endpoint (checked against its OpenAPI
+   * spec), so the form hands the composed message to the company's own channel
+   * instead of POSTing to a route that does not exist.
+   */
+  private handoffUrl(payload: ContactInquiryPayload): string | null {
+    const message = [
+      `[${payload.subject}]`,
+      `Name: ${payload.fullName}`,
+      `Email: ${payload.email}`,
+      `Phone: ${payload.phone}`,
+      '',
+      payload.message,
+    ].join('\n');
+
+    const contacts = this.companyService.directContacts();
+    const whatsapp = contacts.find((contact) => (contact.platform ?? '').toLowerCase() === 'whatsapp');
+    if (whatsapp) {
+      return `${whatsapp.url}?text=${encodeURIComponent(message)}`;
+    }
+
+    const email = contacts.find((contact) => (contact.platform ?? '').toLowerCase() === 'email');
+    if (email) {
+      const address = email.url.replace(/^mailto:/, '');
+      return `mailto:${address}?subject=${encodeURIComponent(payload.subject)}&body=${encodeURIComponent(message)}`;
+    }
+
+    return null;
   }
 }

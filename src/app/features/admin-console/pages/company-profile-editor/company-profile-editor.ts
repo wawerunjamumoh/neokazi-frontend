@@ -1,4 +1,4 @@
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import {
@@ -17,7 +17,7 @@ import { CompanyProfile, SocialHandle } from '../../../../core/models/company-pr
   imports: [CommonModule, ReactiveFormsModule],
   templateUrl: './company-profile-editor.html',
 })
-export class CompanyProfileEditor implements OnInit {
+export class CompanyProfileEditor implements OnInit, OnDestroy {
   private fb = inject(FormBuilder);
   readonly companyService = inject(CompanyProfileService);
 
@@ -25,6 +25,8 @@ export class CompanyProfileEditor implements OnInit {
   saveSuccess = signal(false);
   created = signal(false);
   errorMessage = signal<string | null>(null);
+
+  private successTimer?: ReturnType<typeof setTimeout>;
 
   /** No profile loaded yet means the admin is setting the company up for the first time. */
   isCreating = computed(() => !this.companyService.profile());
@@ -45,7 +47,8 @@ export class CompanyProfileEditor implements OnInit {
     companyName: ['', [Validators.required, Validators.maxLength(100)]],
     bio: ['', [Validators.required, Validators.maxLength(300)]],
     licenceNumber: ['', [Validators.required]],
-    physicalAddress: ['', [Validators.maxLength(200)]],
+    // Required by CreateCompanyProfileDto on the API.
+    physicalAddress: ['', [Validators.required, Validators.maxLength(200)]],
     logoUrl: [''],
     socialHandles: this.fb.array<FormGroup>([]),
   });
@@ -63,6 +66,10 @@ export class CompanyProfileEditor implements OnInit {
         this.populateForm(profile);
       }
     });
+  }
+
+  ngOnDestroy(): void {
+    clearTimeout(this.successTimer);
   }
 
   private populateForm(profile: CompanyProfile): void {
@@ -176,7 +183,8 @@ export class CompanyProfileEditor implements OnInit {
         if (saved) {
           this.populateForm(saved);
         }
-        setTimeout(() => this.saveSuccess.set(false), 4000);
+        clearTimeout(this.successTimer);
+        this.successTimer = setTimeout(() => this.saveSuccess.set(false), 4000);
       },
       error: (err) => {
         console.error('Failed to save profile', err);

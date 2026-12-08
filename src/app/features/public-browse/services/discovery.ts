@@ -1,12 +1,20 @@
 import { Injectable, inject, signal, computed } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
+import { catchError, finalize, map, of, timeout } from 'rxjs';
 import { environment } from '../../../../environments/environment';
+import { asArray, asRecord } from '../../../core/api-shape';
 import {
     PropertyType,
     PublicProperty,
-    PublicPropertyListResponse,
     PublicPropertyPagination
 } from '../../../core/models/property.model';
+
+/**
+ * Listings are rendered on the server, so every request here also runs during
+ * SSR. A cold or unreachable backend must not hold the first paint hostage,
+ * hence the bounded timeout and the "keep the previous page" error handling.
+ */
+const REQUEST_TIMEOUT_MS = 8000;
 
 @Injectable({ providedIn: 'root' })
 export class DiscoveryService {
@@ -49,7 +57,7 @@ export class DiscoveryService {
 
             const matchesQuery =
                 !query ||
-                item.title.toLowerCase().includes(query) ||
+                (item.title ?? '').toLowerCase().includes(query) ||
                 normalizedLocation.includes(query);
             const matchesLocation = !loc || normalizedLocation.includes(loc);
             const matchesType = !typeId || item.propertyType?.id === typeId;
@@ -70,28 +78,29 @@ export class DiscoveryService {
 
     // Load initial discovery data
     loadDiscoveryData() {
-        this.http.get<unknown>(`${this.apiUrl}/discovery/locations`).subscribe({
-            next: (response) => this.locations.set(this.normalizeLocations(response))
-        });
+        this.http
+            .get<unknown>(`${this.apiUrl}/discovery/locations`)
+            .pipe(
+                timeout({ first: REQUEST_TIMEOUT_MS }),
+                // Locations only feed the filter dropdown; an outage must not
+                // break the page.
+                catchError(() => of([]))
+            )
+            .subscribe((response) => this.locations.set(this.normalizeLocations(response)));
 
-        this.http.get<PropertyType[]>(`${this.apiUrl}/discovery/property-types`).subscribe({
-            next: (types) => this.propertyTypes.set(types)
-        });
+        this.http
+            .get<unknown>(`${this.apiUrl}/discovery/property-types`)
+            .pipe(
+                timeout({ first: REQUEST_TIMEOUT_MS }),
+                catchError(() => of([]))
+            )
+            .subscribe((types) => this.propertyTypes.set(asArray<PropertyType>(types)));
 
         this.loadListings(1);
     }
 
     private normalizeLocations(response: unknown): string[] {
-        const payload = response && typeof response === 'object' && !Array.isArray(response)
-            ? response as Record<string, unknown>
-            : null;
-        const entries = Array.isArray(response)
-            ? response
-            : Array.isArray(payload?.['data'])
-                ? payload['data']
-                : Array.isArray(payload?.['locations'])
-                    ? payload['locations']
-                    : [];
+        const entries = asArray<unknown>(response, 'data', 'locations');
 
         const values = entries.flatMap((entry): string[] => {
             if (typeof entry === 'string') {
@@ -125,20 +134,50 @@ export class DiscoveryService {
 
     private loadListings(page: number) {
         this.isLoading.set(true);
-        this.http.get<PublicPropertyListResponse>(`${this.apiUrl}/properties/public/listings`, {
-            params: { page }
-        }).subscribe({
-            next: (response) => {
-                this._listings.set(response.data);
-                this.pagination.set(response.pagination);
-                this.isLoading.set(false);
-            },
-            error: () => this.isLoading.set(false)
-        });
+        this.http
+            .get<unknown>(`${this.apiUrl}/properties/public/listings`, {
+                params: { page }
+            })
+            .pipe(
+                timeout({ first: REQUEST_TIMEOUT_MS }),
+                catchError(() => of(null)),
+                finalize(() => this.isLoading.set(false))
+            )
+            .subscribe((response) => {
+                // A failed request keeps the page that is already on screen.
+                if (!response) return;
+
+                this._listings.set(asArray<PublicProperty>(response, 'data'));
+                this.pagination.set(this.normalizePagination(asRecord(response)?.['pagination']));
+            });
+    }
+
+    /** Accepts the documented `{ page, limit, total, totalPages }` object only. */
+    private normalizePagination(value: unknown): PublicPropertyPagination | null {
+        const record = asRecord(value);
+        if (!record) return null;
+
+        const page = Number(record['page']);
+        const limit = Number(record['limit']);
+        const total = Number(record['total']);
+        const totalPages = Number(record['totalPages']);
+
+        if (![page, limit, total, totalPages].every(Number.isFinite)) return null;
+
+        return { page, limit, total, totalPages };
     }
 
     getListingById(id: string) {
-        return this.http.get<PublicProperty>(`${this.apiUrl}/properties/public/listings/${id}`);
+        return this.http
+            .get<unknown>(`${this.apiUrl}/properties/public/listings/${id}`)
+            .pipe(
+                map((res) => {
+                    const record = asRecord(res);
+                    if (record && 'data' in record && record['data']) return record['data'] as PublicProperty;
+                    if (record && 'property' in record && record['property']) return record['property'] as PublicProperty;
+                    return (record ?? res) as PublicProperty;
+                })
+            );
     }
 
     resetFilters() {

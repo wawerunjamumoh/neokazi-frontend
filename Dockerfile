@@ -13,8 +13,10 @@ COPY . .
 # The API URL is compiled into the bundle. Override it per environment:
 #   docker build --build-arg API_URL=https://api.example.com/api/v1 .
 ARG API_URL
+# Replace the value through JSON.stringify rather than sed so URLs containing
+# characters such as & or | cannot corrupt the source file.
 RUN if [ -n "$API_URL" ]; then \
-      sed -i "s|apiUrl: '.*'|apiUrl: '$API_URL'|" src/environments/environment.ts; \
+      node -e "const fs=require('fs');const p='src/environments/environment.ts';const s=fs.readFileSync(p,'utf8').replace(/apiUrl:\s*'[^']*'/, 'apiUrl: ' + JSON.stringify(process.env.API_URL));fs.writeFileSync(p,s);"; \
     fi
 
 RUN npm run build -- --configuration production

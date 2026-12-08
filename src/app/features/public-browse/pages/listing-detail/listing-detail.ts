@@ -1,4 +1,5 @@
-import { Component, computed, inject, input, OnInit, signal } from '@angular/core';
+import { Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
+import { finalize } from 'rxjs';
 import { CurrencyPipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { DiscoveryService } from '../../services/discovery';
@@ -13,18 +14,31 @@ import { toWhatsAppPhone } from '../../../../core/contact-links';
   templateUrl: './listing-detail.html',
   styleUrl: './listing-detail.css'
 })
-export class ListingDetail implements OnInit {
+export class ListingDetail {
   private discovery = inject(DiscoveryService);
   readonly companyService = inject(CompanyProfileService);
 
-  ngOnInit() {
-    this.discovery.getListingById(this.id()).subscribe({
-      next: (data) => {
-        this.property.set(data);
-        this.isLoading.set(false);
-      },
-      error: () => this.isLoading.set(false)
+  constructor() {
+    // The router reuses this component when only the ':id' param changes, so
+    // load from the signal instead of ngOnInit (which would run once).
+    effect(() => {
+      const id = this.id();
+      untracked(() => this.loadProperty(id));
     });
+  }
+
+  private loadProperty(id: string) {
+    this.isLoading.set(true);
+    this.property.set(null);
+    this.activeImageIndex.set(0);
+
+    this.discovery
+      .getListingById(id)
+      .pipe(finalize(() => this.isLoading.set(false)))
+      .subscribe({
+        next: (data) => this.property.set(data),
+        error: () => this.property.set(null),
+      });
   }
 
   // Angular Router automatically binds the ':id' route param to this Signal input!
@@ -85,10 +99,10 @@ export class ListingDetail implements OnInit {
 
     const companyHandles = this.companyService.profile()?.socialHandles ?? [];
     const companyWhatsApp = companyHandles.find(
-      (h) => h.platform.toLowerCase() === 'whatsapp'
+      (h) => (h.platform ?? '').toLowerCase() === 'whatsapp'
     );
     const companyPhone = companyHandles.find(
-      (h) => h.platform.toLowerCase() === 'phone'
+      (h) => (h.platform ?? '').toLowerCase() === 'phone'
     );
 
     // Public listings do not expose an agent phone yet, so the company profile

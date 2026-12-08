@@ -56,7 +56,7 @@ export interface PublicProperty {
     availability_status: string;
     published_at: string;
     created_at: string;
-    propertyType: PublicPropertyType;
+    propertyType?: PublicPropertyType;
     images?: PublicPropertyImage[] | null;
     agent?: PublicPropertyAgent | null;
     agent_phone_number?: string | null;
@@ -102,7 +102,7 @@ export interface ManagedProperty {
     bathrooms?: number | null;
     size_value?: string | number | null;
     size_unit?: string | null;
-    availability_status?: 'AVAILABLE' | 'UNAVAILABLE';
+    availability_status?: 'AVAILABLE' | 'RENTED' | 'SOLD';
     publication_status?: 'DRAFT' | 'PUBLISHED' | 'ARCHIVED';
     images?: PropertyImage[];
     assignedAgents?: { id: string; name: string; email: string }[];
@@ -123,7 +123,7 @@ export interface CreatePropertyDto {
     bathrooms: number | null;
     size_value: string | null;
     size_unit: string | null;
-    availability_status: 'AVAILABLE' | 'UNAVAILABLE';
+    availability_status: 'AVAILABLE' | 'RENTED' | 'SOLD';
     publication_status: 'DRAFT' | 'PUBLISHED' | 'ARCHIVED';
     // is_active: boolean;
 }

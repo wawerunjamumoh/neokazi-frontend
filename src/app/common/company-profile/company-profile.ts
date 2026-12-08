@@ -1,8 +1,9 @@
 import { Injectable, inject, signal, computed } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable, tap, catchError, of, switchMap } from 'rxjs';
+import { Observable, map, tap, catchError, of, switchMap, timeout } from 'rxjs';
 import { CompanyProfile, SocialHandle } from '../../core/models/company-profile.model';
-import { environment } from '../../../environments/environment';
+ import { environment } from '../../../environments/environment';
+ import { asRecord } from '../../core/api-shape';
 import {
   directContactLabel,
   resolveDirectContactUrl,
@@ -36,7 +37,7 @@ export class CompanyProfileService {
     const handles = this.profileState()?.socialHandles ?? [];
     return handles
       .filter((item) =>
-        ['phone', 'email', 'whatsapp'].includes(item.platform.toLowerCase())
+        ['phone', 'email', 'whatsapp'].includes((item.platform ?? '').toLowerCase())
       )
       .map((item) => {
         const url = resolveDirectContactUrl(item.platform, item.handle, item.url);
@@ -55,7 +56,7 @@ export class CompanyProfileService {
     const handles = this.profileState()?.socialHandles ?? [];
     return handles
       .filter(
-        (item) => !['phone', 'email', 'whatsapp'].includes(item.platform.toLowerCase())
+        (item) => !['phone', 'email', 'whatsapp'].includes((item.platform ?? '').toLowerCase())
       )
       .map((item) => {
         const url = resolveSocialUrl(item.platform, item.handle, item.url);
@@ -74,7 +75,11 @@ export class CompanyProfileService {
     }
 
     this.loadingState.set(true);
-    return this.http.get<CompanyProfile>(this.apiUrl).pipe(
+    return this.http.get<unknown>(this.apiUrl).pipe(
+      // The profile is requested on the server too; do not let a cold backend
+      // hold the render open indefinitely.
+      timeout({ first: 8000 }),
+      map((response) => this.unwrapProfile(response)),
       tap((data) => {
         this.profileState.set(data);
         this.loadingState.set(false);
@@ -104,14 +109,33 @@ export class CompanyProfileService {
     );
   }
 
+  /** Unwraps a possibly enveloped profile payload into a CompanyProfile or null. */
+  private unwrapProfile(response: unknown): CompanyProfile | null {
+    const record = asRecord(response);
+    if (!record) return (response as CompanyProfile) ?? null;
+
+    if ('companyName' in record || 'socialHandles' in record) {
+      return record as unknown as CompanyProfile;
+    }
+
+    for (const key of ['data', 'profile', 'result']) {
+      const nested = asRecord(record[key]);
+      if (nested && ('companyName' in nested || 'socialHandles' in nested)) {
+        return nested as unknown as CompanyProfile;
+      }
+    }
+
+    return null;
+  }
+
   /**
    * The save endpoints may answer with the saved profile, a bare message, or
    * nothing at all, so fall back to re-reading the profile when the body does
    * not look like a profile.
    */
   private applySaveResponse(response: unknown): Observable<CompanyProfile | null> {
-    if (response && typeof response === 'object' && 'companyName' in response) {
-      const saved = response as CompanyProfile;
+    const saved = this.unwrapProfile(response);
+    if (saved) {
       this.profileState.set(saved);
       return of(saved);
     }
