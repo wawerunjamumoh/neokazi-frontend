@@ -7,7 +7,7 @@ import { CompanyProfileService } from '../../common/company-profile/company-prof
 
 interface FooterColumn {
     title: string;
-    links: { label: string; route: string; badge?: string }[];
+    links: { label: string; route: string; badge?: string; queryParams?: Record<string, string> }[];
 }
 
 @Component({
@@ -33,9 +33,9 @@ export class FooterComponent {
             title: 'Browse Properties',
             links: [
                 { label: 'All Properties', route: '/properties' },
-                { label: 'Homes for Sale', route: '/properties', badge: 'FEATURED' },
-                { label: 'Apartments for Rent', route: '/properties' },
-                { label: 'Short & Weekend Stays', route: '/properties' },
+                { label: 'Homes for Sale', route: '/properties', badge: 'FEATURED', queryParams: { purpose: 'sale' } },
+                { label: 'Apartments for Rent', route: '/properties', queryParams: { purpose: 'rent' } },
+                { label: 'Short & Weekend Stays', route: '/properties', queryParams: { purpose: 'short_stay' } },
             ],
         },
         {

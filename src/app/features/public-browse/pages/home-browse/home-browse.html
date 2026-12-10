@@ -16,7 +16,7 @@
                 type="search"
                 placeholder="e.g. Nyali, 3 bedroom..."
                 [value]="discovery.searchQuery()"
-                (input)="discovery.searchQuery.set($any($event.target).value)" />
+                (input)="onSearchInput($event)" />
         </div>
 
         <div class="filter-group">
@@ -24,7 +24,7 @@
             <select
                 id="filter-loc"
                 [value]="discovery.selectedLocation()"
-                (change)="discovery.selectedLocation.set($any($event.target).value)">
+                (change)="onLocationChange($event)">
                 <option value>All Locations</option>
                 @for (loc of discovery.locations(); track loc) {
                 <option [value]="loc">{{ loc }}</option>
@@ -37,11 +37,23 @@
             <select
                 id="filter-type"
                 [value]="discovery.selectedTypeId()"
-                (change)="discovery.selectedTypeId.set($any($event.target).value)">
+                (change)="onTypeChange($event)">
                 <option value>All Property Types</option>
                 @for (t of discovery.propertyTypes(); track t.id) {
                 <option [value]="t.id">{{ t.name }}</option>
                 }
+            </select>
+        </div>
+
+        <div class="filter-group">
+            <label for="filter-purpose">Listing purpose</label>
+            <select id="filter-purpose"
+                [value]="discovery.selectedPurpose()"
+                (change)="onPurposeChange($event)">
+                <option value>Any purpose</option>
+                <option value="sale">For sale</option>
+                <option value="rent">For rent</option>
+                <option value="short_stay">Short &amp; weekend stays</option>
             </select>
         </div>
 
@@ -83,7 +95,7 @@
                 <select
                     id="sort-select"
                     [value]="discovery.sortBy()"
-                    (change)="discovery.sortBy.set($any($event.target).value)">
+                    (change)="onSortChange($event)">
                     <option value="default">Newest / Featured</option>
                     <option value="price-asc">Price: Low to High</option>
                     <option value="price-desc">Price: High to Low</option>
@@ -98,21 +110,29 @@
             <span class="chip">
                 Location: {{ discovery.selectedLocation() }}
                 <button type="button"
-                    (click)="discovery.selectedLocation.set('')">×</button>
+                    (click)="clearFilter('location')">×</button>
             </span>
             }
             @if (activeTypeName()) {
             <span class="chip">
                 Type: {{ activeTypeName() }}
                 <button type="button"
-                    (click)="discovery.selectedTypeId.set('')">×</button>
+                    (click)="clearFilter('type')">×</button>
+            </span>
+            }
+            @if (discovery.selectedPurpose()) {
+            <span class="chip">
+                Purpose: {{ discovery.selectedPurpose() === 'short_stay' ?
+                'Short & weekend stays' : discovery.selectedPurpose() }}
+                <button type="button"
+                    (click)="clearFilter('purpose')">×</button>
             </span>
             }
             @if (discovery.searchQuery().trim()) {
             <span class="chip">
                 "{{ discovery.searchQuery() }}"
                 <button type="button"
-                    (click)="discovery.searchQuery.set('')">×</button>
+                    (click)="clearFilter('q')">×</button>
             </span>
             }
             @if (discovery.minPrice() !== null || discovery.maxPrice() !== null)
@@ -121,7 +141,7 @@
                 KES {{ discovery.minPrice() ?? 0 }} – {{ discovery.maxPrice() ??
                 'Any' }}
                 <button type="button"
-                    (click)="discovery.minPrice.set(null); discovery.maxPrice.set(null)">×</button>
+                    (click)="clearFilter('price')">×</button>
             </span>
             }
         </div>

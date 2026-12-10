@@ -22,7 +22,13 @@ export class RegisterComponent {
         name: ['', [Validators.required, Validators.maxLength(150)]],
         email: ['', [Validators.required, Validators.email, Validators.maxLength(255)]],
         phone: ['', [Validators.maxLength(30)]],
-        password: ['', [Validators.required, Validators.minLength(6)]]
+        role: ['USER' as 'USER' | 'AGENT', Validators.required],
+        password: ['', [
+            Validators.required,
+            Validators.minLength(8),
+            Validators.pattern(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z\d]).+$/)
+        ]],
+        acceptedTerms: [false, Validators.requiredTrue]
     });
 
     onSubmit(): void {
@@ -38,7 +44,9 @@ export class RegisterComponent {
             name: formValue.name.trim(),
             email: formValue.email.trim(),
             ...(formValue.phone.trim() ? { phone: formValue.phone.trim() } : {}),
-            password: formValue.password
+            password: formValue.password,
+            role: formValue.role,
+            acceptedTerms: true as const
         };
 
         this.auth.register(payload).subscribe({

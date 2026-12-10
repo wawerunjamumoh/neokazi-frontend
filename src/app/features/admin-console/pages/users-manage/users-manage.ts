@@ -53,7 +53,7 @@ export class UsersManage implements OnInit {
   }
 
   changeRole(user: User, event: Event): void {
-    const role = (event.target as HTMLSelectElement).value as UserRole;
+    const role = (event.target as HTMLSelectElement).value as 'ADMIN' | 'AGENT';
     if (role === user.role) return;
 
     this.actionUserId.set(user.id);

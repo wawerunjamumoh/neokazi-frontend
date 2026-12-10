@@ -150,6 +150,7 @@
                         @for (link of column.links; track link.label) {
                         <li>
                             <a [routerLink]="link.route"
+                                [queryParams]="link.queryParams || null"
                                 class="inline-flex items-center gap-2 text-ink-secondary hover:text-brand-accent transition">
                                 <span>{{ link.label }}</span>
                                 @if (link.badge) {
@@ -174,7 +175,8 @@
                 'Neo Kazi Services' }}. All rights reserved.</p>
             <div class="flex items-center gap-6">
                 <a routerLink="/privacy"
-                    class="hover:text-brand-accent transition">Privacy Policy</a>
+                    class="hover:text-brand-accent transition">Privacy
+                    Policy</a>
                 <a routerLink="/terms"
                     class="hover:text-brand-accent transition">Terms of
                     Service</a>

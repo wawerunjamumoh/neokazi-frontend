@@ -33,6 +33,7 @@ export class DiscoveryService {
     readonly minPrice = signal<number | null>(null);
     readonly maxPrice = signal<number | null>(null);
     readonly sortBy = signal<'default' | 'price-asc' | 'price-desc'>('default');
+    readonly selectedPurpose = signal<string>('');
 
     // 2. Customer filter signals
     readonly searchQuery = signal<string>('');
@@ -44,6 +45,7 @@ export class DiscoveryService {
         const query = this.searchQuery().toLowerCase().trim();
         const loc = this.selectedLocation().toLowerCase().trim();
         const typeId = this.selectedTypeId();
+        const purpose = this.selectedPurpose().toLowerCase().replace(/[-\s]/g, '_');
         const min = this.minPrice();
         const max = this.maxPrice();
         const sort = this.sortBy();
@@ -61,10 +63,14 @@ export class DiscoveryService {
                 normalizedLocation.includes(query);
             const matchesLocation = !loc || normalizedLocation.includes(loc);
             const matchesType = !typeId || item.propertyType?.id === typeId;
+            const itemPurpose = (item.purpose ?? '').toLowerCase().replace(/[-\s]/g, '_');
+            const matchesPurpose = !purpose || (purpose === 'short_stay'
+                ? /short|weekend|stay/.test(`${itemPurpose} ${item.title ?? ''} ${item.description ?? ''}`.toLowerCase())
+                : itemPurpose === purpose);
             const matchesMin = min === null || (Number.isFinite(price) && price >= min);
             const matchesMax = max === null || (Number.isFinite(price) && price <= max);
 
-            return matchesQuery && matchesLocation && matchesType && matchesMin && matchesMax;
+            return matchesQuery && matchesLocation && matchesType && matchesPurpose && matchesMin && matchesMax;
         });
 
         if (sort === 'price-asc') {
@@ -184,5 +190,6 @@ export class DiscoveryService {
         this.searchQuery.set('');
         this.selectedLocation.set('');
         this.selectedTypeId.set('');
+        this.selectedPurpose.set('');
     }
 }

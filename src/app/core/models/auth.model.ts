@@ -1,4 +1,4 @@
-export type UserRole = 'ADMIN' | 'AGENT';
+export type UserRole = 'ADMIN' | 'AGENT' | 'USER';
 
 export interface User {
     id: string;
@@ -29,6 +29,8 @@ export interface RegisterUserRequest {
     email: string;
     phone?: string;
     password: string;
+    role: 'USER' | 'AGENT';
+    acceptedTerms: true;
 }
 
 export interface AuthResponse {

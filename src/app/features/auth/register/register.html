@@ -48,16 +48,53 @@
             }
         </div>
 
+        <fieldset class="role-fieldset">
+            <legend>How will you use Neokazi?</legend>
+            <label class="choice-card">
+                <input type="radio" formControlName="role" value="USER" />
+                <span>
+                    <strong>I'm looking for a property</strong>
+                    <small>Save time finding a home, rental, or stay.</small>
+                </span>
+            </label>
+            <label class="choice-card">
+                <input type="radio" formControlName="role" value="AGENT" />
+                <span>
+                    <strong>I'm an agent</strong>
+                    <small>Manage and publish property listings.</small>
+                </span>
+            </label>
+        </fieldset>
+
         <div class="form-field">
             <label for="password">Password</label>
             <input id="password" type="password" formControlName="password"
-                autocomplete="new-password" minlength="6" required />
+                autocomplete="new-password" minlength="8" required
+                aria-describedby="password-rules" />
+            <small id="password-rules" class="field-hint">Use at least 8
+                characters, including an uppercase letter, a lowercase letter, a
+                number, and a symbol.</small>
             @if (registerForm.controls.password.touched &&
             registerForm.controls.password.invalid) {
-            <small class="field-error">Password must be at least 6
-                characters.</small>
+            <small class="field-error">Your password must meet all the
+                requirements above.</small>
             }
         </div>
+
+        <div class="consent-field">
+            <input id="acceptedTerms" type="checkbox"
+                formControlName="acceptedTerms" required />
+            <label for="acceptedTerms">
+                I agree to the <a routerLink="/terms">Terms of Service</a> and
+                acknowledge the <a routerLink="/privacy">Privacy Policy</a>,
+                including the handling of my personal information.
+            </label>
+        </div>
+        @if (registerForm.controls.acceptedTerms.touched &&
+        registerForm.controls.acceptedTerms.invalid) {
+        <small class="field-error">Please accept the Terms and acknowledge the
+            Privacy Policy to continue.</small>
+        }
 
         <button class="submit-button" type="submit"
             [disabled]="registerForm.invalid || isLoading()">

@@ -70,6 +70,78 @@ input {
     font: inherit;
 }
 
+.role-fieldset {
+    display: grid;
+    gap: 0.6rem;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.role-fieldset legend {
+    margin-bottom: 0.55rem;
+    color: var(--ink-primary);
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.choice-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.7rem;
+    padding: 0.8rem;
+    border: 1px solid var(--border-subtle);
+    border-radius: 10px;
+    background: var(--surface-primary);
+    cursor: pointer;
+}
+
+.choice-card input,
+.consent-field input {
+    width: 1rem;
+    min-height: 1rem;
+    margin: 0.15rem 0 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    accent-color: var(--brand-accent);
+}
+
+.choice-card span {
+    display: grid;
+    gap: 0.2rem;
+}
+
+.choice-card strong {
+    color: var(--ink-primary);
+    font-size: 0.9rem;
+}
+
+.choice-card small,
+.field-hint {
+    color: var(--ink-secondary);
+    font-size: 0.8rem;
+    line-height: 1.45;
+}
+
+.consent-field {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.6rem;
+}
+
+.consent-field label {
+    font-size: 0.82rem;
+    font-weight: 400;
+    line-height: 1.5;
+}
+
+.consent-field a {
+    color: var(--brand-accent);
+    font-weight: 650;
+}
+
 input:focus {
     border-color: var(--brand-accent);
     outline: 3px solid var(--focus-ring);
